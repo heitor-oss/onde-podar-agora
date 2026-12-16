@@ -41,7 +41,7 @@ def chamados_bigquery(projeto=None):
     cliente = bigquery.Client(project=projeto)
     ds, tb = TABELA.split('.')[1:]
     existentes = cliente.query(f"SELECT column_name, data_type FROM `datario.{ds}.INFORMATION_SCHEMA.COLUMNS` "
-                               f"WHERE table_name = '{tb}'").to_dataframe()
+                               f"WHERE table_name = '{tb}'").to_dataframe(create_bqstorage_client=False)
     tipos = dict(zip(existentes.column_name, existentes.data_type))
     faltam = [c for c in COLUNAS if c not in tipos]
     if faltam:
@@ -85,12 +85,12 @@ def cadastros_bigquery(projeto=None):
     out = []
     for tabela, chave in [('bairro', 'id_bairro'), ('logradouro', 'id_logradouro')]:
         cols = cliente.query(f"SELECT column_name, data_type FROM `datario.dados_mestres.INFORMATION_SCHEMA.COLUMNS` "
-                             f"WHERE table_name = '{tabela}'").to_dataframe()
+                             f"WHERE table_name = '{tabela}'").to_dataframe(create_bqstorage_client=False)
         c = dict(zip(cols.column_name, cols.data_type))
         nomes = [k for k in ['nome_completo', 'nome', 'logradouro', 'nome_logradouro', 'bairro', 'nome_bairro'] if c.get(k) == 'STRING']
         if chave not in c or not nomes:
             raise RuntimeError(f'dados_mestres.{tabela}: colunas não reconhecidas {list(c)}')
-        t = cliente.query(f"SELECT CAST({chave} AS INT64) AS {chave}, {nomes[0]} AS nome FROM `datario.dados_mestres.{tabela}`").to_dataframe()
+        t = cliente.query(f"SELECT CAST({chave} AS INT64) AS {chave}, {nomes[0]} AS nome FROM `datario.dados_mestres.{tabela}`").to_dataframe(create_bqstorage_client=False)
         out.append(t.dropna().drop_duplicates(chave))
         print(f'dados_mestres.{tabela}: {len(t)} linhas (nome = {nomes[0]})')
     return tuple(out)
