@@ -21,6 +21,7 @@ from _comum import *   # caminhos das pastas e arquivos; passa a trabalhar na pa
 
 # CEP-level features and outcomes at several cutoffs, for improving the priority score
 import pandas as pd, numpy as np, pickle
+from _contagem import preparar, filtrar, contador, CONTAGEM
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.neighbors import BallTree
 src=open(etapa('m1.py')).read(); exec(src.split("origins=")[0])   # df (trechos), meta, feats, label
@@ -42,6 +43,7 @@ print('mass closure cases',A.mass.sum())
 A['pendnow']=A.poda&A.status.eq('Pendente')
 A['semprev']=A.status.eq('Sem possibilidade de atendimento')&A.justificativa_status.fillna('').str.startswith('Não há previsão')&A.poda
 A['addr']=A.id_logradouro.astype('Int64').astype(str)+'_'+A.numero_logradouro.astype('Int64').astype(str)
+A=preparar(A); print('contagem:', CONTAGEM)
 S=pd.read_csv(SETOR).set_index('cd_setor')
 A['arv']=A.cd_setor.map(S.arvore_urbana)
 ok=A.latitude_usada.notna()
@@ -49,11 +51,11 @@ cen=A[ok].groupby('cep').agg(lat=('latitude_usada','median'),lon=('longitude_usa
 cen['gx']=((cen.lon+43.8)*102.5).astype(int); cen['gy']=((cen.lat+23.1)*110.6).astype(int)
 R=6371000
 def at(T,model):
-    h=A[A.ini<T]; age=(T-h.ini).dt.days
+    h=filtrar(A[A.ini<T]); age=(T-h.ini).dt.days
     openT=h.fim.isna()|(h.fim>T)
     lightT=h.pendnow|(h.mass&(h.fim>T))
     g=pd.DataFrame(index=cen.index)
-    def cnt(m,col='cep'): return h[m].groupby('cep').size()
+    cnt=contador(h)
     def nun(m): return h[m].groupby('cep').addr.nunique()
     com=h.poda&openT&~lightT&(age<=730)&~h.status.isin(['Pendente'])
     g['com']=cnt(com); g['com_u']=nun(com)
@@ -91,5 +93,5 @@ def at(T,model):
 out={}
 for T,m in [(pd.Timestamp('2024-07-01'),gb_e),(pd.Timestamp('2025-01-01'),gb),(pd.Timestamp('2025-07-01'),gb)]:
     out[str(T.date())]=at(T,m); g=out[str(T.date())]; print(T.date(),'active',g.active.sum(),'base rates', {k:round((g[g.active][k]>0).mean(),3) for k in ['y_queda','y_rq','y_light']})
-now=at(pd.Timestamp('2026-09-21'),gb); out['now']=now
+now=at(pd.Timestamp(DATA_FIM)+pd.Timedelta(days=1),gb); out['now']=now
 pickle.dump(out,open('pri_feats.pkl','wb'))

@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Picos de chamados por CEP · Poda no Rio</title>
+<meta name="description" content="Oito perguntas sobre quando e onde as árvores do Rio viram emergência, respondidas com __N_CHAMADOS__ chamados do 1746 e dados de chuva e vento.">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: relatório em coluna única de leitura (~68ch), figuras alargadas até 1080px, mapa como peça central */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --fg:#17201c; --fg2:#4a554f; --muted:#7b857f; --rule:#dfe3dd; --grid:#e9ece7;
+  --accent:#1f5f4a; --accent-soft:#e3eee8; --mapdot:#b9c3bd;
+  --s-em:#eb6834; --s-mu:#2a78d6; --s-lo:#1baf7a; --ctl:#8d948f;
+  --f-disp:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Literata",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --surface:#1a1f1c; --fg:#eef1ed; --fg2:#bcc4be; --muted:#8a948e; --rule:#2c332f; --grid:#262c29;
+  --accent:#7cc4a6; --accent-soft:#1f2e27; --mapdot:#3a433e;
+  --s-em:#d95926; --s-mu:#3987e5; --s-lo:#199e70; --ctl:#7d857f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1a1f1c; --fg:#eef1ed; --fg2:#bcc4be; --muted:#8a948e; --rule:#2c332f; --grid:#262c29;
+  --accent:#7cc4a6; --accent-soft:#1f2e27; --mapdot:#3a433e;
+  --s-em:#d95926; --s-mu:#3987e5; --s-lo:#199e70; --ctl:#7d857f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16.5px;line-height:1.6;padding-inline:20px;padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.prose{max-width:68ch}
+header{padding-block:48px 28px;border-bottom:1px solid var(--rule);display:grid;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance;margin:0;line-height:1.12}
+h1{font-size:clamp(34px,6vw,58px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.lede{font-size:19px;color:var(--fg2);max-width:62ch}
+section{padding-block:44px 8px;display:grid;gap:18px}
+.verdict{background:var(--accent-soft);border-radius:6px;padding:20px 22px;display:grid;gap:10px;max-width:78ch}
+.verdict strong{font-family:var(--f-disp);font-size:19px;color:var(--accent)}
+.verdict ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.kpi{background:var(--surface);padding:14px 16px;display:grid;gap:2px}
+.kpi b{font-family:var(--f-disp);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--fg2);line-height:1.35}
+.fig{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:16px;display:grid;align-content:start;gap:10px;min-width:0}
+.fig .cap{font-size:14px;color:var(--fg2);line-height:1.45}
+.figttl{font-family:var(--f-disp);font-weight:600;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:12.5px;border:1px solid var(--rule);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--fg);background:var(--bg)}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cls{border-top:3px solid var(--c);padding-top:10px;display:grid;gap:6px}
+.cls h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cls h3 em{font-style:normal;font-family:var(--f-mono);font-size:14px;color:var(--fg2)}
+.cls p{font-size:15px;color:var(--fg2)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg2);font-weight:600;background:var(--bg)}
+td:first-child,th:first-child{text-align:left}
+td.l,th.l{text-align:left}
+td.mono{font-family:var(--f-mono);font-size:13px}
+tr:last-child td{border-bottom:0}
+.hl{font-weight:600;color:var(--accent)}
+.tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-family:var(--f-mono);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:4px;max-width:280px;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--f-mono);font-size:12px;color:var(--fg2)}
+.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--ctl) 0 4px,transparent 4px 7px)!important;height:2px}
+.note{font-size:14px;color:var(--muted)}
+details{border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-family:var(--f-disp);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.btn{font-family:var(--f-mono);font-size:12.5px;background:none;border:1px solid var(--rule);color:var(--fg);border-radius:4px;padding:6px 12px;cursor:pointer}
+@media (max-width:520px){body{font-size:15.5px}.lede{font-size:17px}}
+
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.qcard{display:grid;align-content:start;gap:6px;padding:14px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--fg);text-decoration:none}
+.qcard:hover{border-color:var(--accent)}
+.qcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qn{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.qcard b{font-family:var(--f-disp);font-size:16.5px;line-height:1.25}
+.qcard span{font-size:14.5px;color:var(--fg2);line-height:1.45}
+.qcard.main{border-color:var(--accent);border-width:2px}
+.qcard .tag,.tag{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;background:var(--accent);color:var(--bg);border-radius:3px;padding:1px 6px;justify-self:start}
+.answer{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 6px 6px 0;max-width:78ch;display:grid;gap:6px}
+.answer .lab{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.answer p{font-size:17.5px;line-height:1.5}
+.howto{font-size:14px;color:var(--fg2);display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.howto b{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg);white-space:nowrap;padding-top:2px}
+.method{font-size:15px;color:var(--fg2);max-width:72ch;display:grid;gap:8px}
+.method h3{font-size:15px;color:var(--fg)}
+dl.gl{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:8px 18px;margin:0;max-width:85ch}
+dl.gl dt{font-family:var(--f-disp);font-weight:600}
+dl.gl dd{margin:0;color:var(--fg2);font-size:15px}
+@media (max-width:520px){dl.gl{grid-template-columns:1fr}dl.gl dd{margin-bottom:8px}}
+select.sel{font-family:var(--f-mono);font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--fg);max-width:100%}
+.stat{font-family:var(--f-disp);font-size:15px}
+.stat b{font-size:22px;color:var(--accent)}
+.src{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<site-barra atual="picos" largura="1120" margem="20" style="margin-inline:-20px"></site-barra>
+<script src="barra.js"></script>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Manejo arbóreo · 1746 · Rio de Janeiro · set/2022 – __FIM_MES__</div>
+  <h1>Picos de chamados por CEP</h1>
+  <p class="lede">Oito perguntas sobre quando e onde as árvores da cidade viram emergência, respondidas com __N_CHAMADOS__ chamados do 1746 e dados de chuva e vento. Cada seção começa pela resposta; os gráficos vêm depois, com uma linha dizendo como lê-los.</p>
+  <p class="note" style="margin-top:6px">Gráficos e tabelas atualizados todo dia com os chamados novos (dados até __FIM_DATA__). Os números citados no texto vêm da análise feita com dados até 20/09/2026.</p>
+</header>
+
+<section>
+  <h2>As respostas, em uma linha</h2>
+  <div class="toc" id="toc"></div>
+  <p class="note">As perguntas marcadas como principais são as centrais para o projeto. Clique num cartão para ir direto à seção.</p>
+</section>
+
+<!-- P1 -->
+<section id="p1">
+  <div class="qn">Pergunta 1 · contexto</div>
+  <h2>O que é um "pico" de chamados num CEP?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Um dia em que o mesmo CEP recebe vários chamados. Há três tipos bem diferentes, e só um deles é emergência de verdade: o <b>emergencial</b> (árvores caídas ou em risco em vários endereços). Os maiores picos da base são registros repetidos do mesmo endereço.</p></div>
+  <p class="prose">Contei os chamados por CEP e por dia. Em 93,6% dos dias com chamado, o CEP recebeu só um. Os campeões não eram tempestades: 30 pedidos de remoção no mesmo número da Rua Emílio Zaluar (Ramos) num dia, ou 24 pedidos por dia, de hora em hora, durante quatro dias, no mesmo ponto em Paquetá.</p>
+  <div class="grid3" id="classes"></div>
+  <div class="fig">
+    <div class="figttl">Onde estão os picos</div>
+    <div class="chips" id="mapchips"></div>
+    <div id="map"></div>
+    <div class="howto"><b>Como ler</b><span>Cada círculo é um pico (CEP + dia); quanto maior, mais chamados. Os pontos cinza são uma amostra de todos os chamados e mostram onde a cidade liga. Passe o mouse num círculo para ver rua e data.</span></div>
+  </div>
+</section>
+
+<!-- P2 -->
+<section id="p2">
+  <div class="qn">Pergunta 2</div>
+  <h2>Os chamados das semanas anteriores avisam que um pico vem?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Pouco. Os CEPs com pico já eram mais movimentados que a média, o que ajuda a saber <b>onde</b>. Mas em 55% dos picos emergenciais o CEP não teve nenhum chamado nas 4 semanas anteriores, então o histórico quase não diz <b>quando</b>.</p></div>
+  <div class="fig">
+    <div class="chips" id="curvechips"></div>
+    <div id="curve"></div>
+    <div class="legend" id="curvelegend"></div>
+    <div class="cap" id="curvecap"></div>
+    <div class="howto"><b>Como ler</b><span>O eixo horizontal é o tempo em semanas antes (−) e depois (+) do pico. A linha colorida é a média de chamados por semana nos CEPs que tiveram pico. A linha clara horizontal é o ritmo normal desses mesmos CEPs em outras épocas. O tracejado são CEPs sorteados. Se houvesse aviso, a linha colorida subiria bem antes do dia do pico.</span></div>
+  </div>
+  <div class="tbl"><table id="wintbl"></table></div>
+</section>
+
+<!-- P3 -->
+<section id="p3">
+  <div class="qn">Pergunta 3 · principal</div>
+  <h2>Em quanto tempo um pedido de poda não atendido vira emergência?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Quando vira, vira <b>rápido</b>: das árvores que caíram até 30 m de um pedido feito no mês anterior, metade caiu em até <b>7 dias</b> depois do pedido e 3 em cada 4 em até 17 dias. O risco extra dura cerca de <b>um mês</b>. Mas é raro: cerca de <b>1 em cada 110 pedidos</b> vira queda no mês seguinte além do que já seria esperado naquele lugar.</p></div>
+  <p class="prose">Para cada pedido de poda, remoção ou avaliação de risco, procurei chamados de "Retirada de árvore caída" a até 30 metros nos dias seguintes. Para separar o efeito do pedido do simples fato de ali haver árvores, comparei com o <b>mesmo ponto um ano antes ou depois</b> (o controle).</p>
+
+  <div class="fig">
+    <div class="figttl">Quanto o risco de queda sobe depois de um pedido, e por quanto tempo</div>
+    <div class="chips" id="hzchips"></div>
+    <div id="hz"></div>
+    <div class="howto"><b>Como ler</b><span>Cada barra é uma janela de tempo depois do pedido. A altura diz quantas vezes mais quedas aconteceram a até 30 m do que no mesmo lugar em outra época. A linha em 1× é "nada de especial". Barras altas à esquerda e baixas à direita significam: o perigo se concentra nos primeiros dias.</span></div>
+    <div class="cap" id="hzcap"></div>
+  </div>
+
+  <div class="two">
+    <div class="fig">
+      <div class="figttl">Olhando pelo lado da árvore caída</div>
+      <div id="qside"></div>
+      <div class="howto"><b>Como ler</b><span>De cada 100 quedas, quantas tiveram um pedido a até 30 m nos dias anteriores (verde), contra o mesmo ponto um ano antes (cinza). A diferença é a parte "avisada" por um pedido.</span></div>
+    </div>
+    <div class="fig">
+      <div class="figttl">Quanto tempo entre o pedido e a queda</div>
+      <div id="laghist"></div>
+      <div class="howto"><b>Como ler</b><span>Só as 1.021 quedas com pedido no mesmo ponto nos 30 dias anteriores. Cada barra conta quantas caíram aquele número de dias depois do pedido.</span></div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="figttl">Em que situação estava o pedido quando a árvore caiu</div>
+    <div id="statusbar"></div>
+    <div class="howto"><b>Como ler</b><span>Mesmas 1.021 quedas. A barra divide os pedidos anteriores pela situação no momento da queda.</span></div>
+  </div>
+
+  <div class="method">
+    <h3>O que isso significa, e o que não significa</h3>
+    <p><b>O pedido é um sinal de alerta de curto prazo.</b> Nos 3 primeiros dias depois de um pedido o risco de queda no local é 6 vezes o normal; até 1 semana, 4 vezes; até 1 mês, cerca de 2 vezes. Depois de 2 a 3 meses o local volta ao normal. Pedidos de <b>avaliação de risco</b> são os mais fortes (18 vezes nos 3 primeiros dias).</p>
+    <p><b>Não é só efeito de temporal.</b> Pedidos feitos perto de temporais têm o efeito mais forte, mas mesmo em dias calmos o risco nos 3 primeiros dias é 4 vezes o normal (use o botão "Dias calmos" no gráfico).</p>
+    <p><b>Não dá para medir aqui se atender evita a queda.</b> Pedidos fechados como atendidos e não atendidos têm o mesmo risco no mês seguinte (1,5% cada). Isso não prova que o serviço é inútil: o status pode ser fechado depois da queda, e a base não diz qual árvore foi podada. Para essa pergunta seria preciso a data real de execução do serviço.</p>
+    <p><b>Para os picos por CEP</b> o padrão é parecido: 49% dos picos emergenciais tiveram algum pedido não emergencial no mesmo CEP nos 30 dias anteriores, contra 29% no mesmo CEP um ano antes. A mediana entre o último pedido e o pico foi de 30 dias.</p>
+  </div>
+</section>
+
+<!-- P4 -->
+<section id="p4">
+  <div class="qn">Pergunta 4</div>
+  <h2>Dá para prever o dia de um pico emergencial?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Só em parte, e o que mais ajuda é o tempo. Um modelo só com chamados passados encontra 40% dos picos marcando 5% dos CEP-dias. Somando chuva e vento do dia, 47%. Se o modelo soubesse que estão caindo árvores na cidade naquele dia, 76%. Esse é o teto que uma boa previsão do tempo poderia buscar.</p></div>
+  <div class="two">
+    <div class="fig">
+      <div class="figttl">Picos emergenciais encontrados, por informação usada</div>
+      <div id="barw"></div>
+      <div class="legend"><span><i style="background:var(--accent);height:8px;width:12px"></i>marcando 5% dos CEP-dias</span><span><i style="background:var(--ctl);height:8px;width:12px"></i>marcando 1%</span></div>
+      <div class="howto"><b>Como ler</b><span>Cada linha acrescenta um tipo de informação ao modelo. A barra diz que fração dos picos de 2025–2026 (que o modelo nunca viu) caiu entre os CEP-dias que ele marcou como mais arriscados.</span></div>
+    </div>
+    <div class="fig">
+      <div class="figttl">Dias de alerta de tempo concentram as emergências</div>
+      <div id="alertbars"></div>
+      <div class="howto"><b>Como ler</b><span>Dia de alerta: rajada ≥ 60 km/h, chuva ≥ 15 mm ou ≥ 8 mm em uma hora (no dia ou na véspera). Eles são 23% dos dias, mas trazem quase metade das quedas e 59% dos picos emergenciais.</span></div>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="figttl">Chamados de árvore caída por semana, cidade inteira</div>
+    <div id="cityweek"></div>
+    <div class="howto"><b>Como ler</b><span>Cada barra é uma semana. As laranjas passaram de 100 quedas. Os temporais aparecem como picos isolados, sem subida gradual antes.</span></div>
+  </div>
+  <details>
+    <summary>Tabela dos 23 temporais, com chuva e vento</summary>
+    <div class="tbl" style="margin-top:12px"><table id="intraday"></table></div>
+    <p class="note" style="margin-top:8px">Temporal: dia com 40 ou mais quedas na cidade (mediana: 3 por dia). Chuva e rajada: maior valor entre o dia e a véspera, na grade do Open-Meteo. O maior evento (29/07/2026) quase não teve chuva, mas teve rajada de 106 km/h.</p>
+  </details>
+</section>
+
+<!-- P5 -->
+<section id="p5">
+  <div class="qn">Pergunta 5 · principal</div>
+  <h2>Dado um evento climático, dá para prever onde vão surgir os chamados?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Em boa parte, sim. Num dia de temporal, as <b>10% das áreas</b> da cidade com mais chamados no histórico recebem <b>35% das quedas</b>, 3,5 vezes o acaso. Se você olhar também as primeiras quedas do próprio evento, sobe para <b>45%</b>. A chuva medida nos pluviômetros ajuda pouco a apontar o lugar.</p></div>
+  <p class="prose">Dividi a cidade em quadrados de 1 km × 1 km (976 com algum chamado). Para cada um dos 91 dias de evento (20 ou mais quedas na cidade), ordenei os quadrados por risco usando só o que se sabia antes daquele dia e contei quantas quedas caíram nos 10% primeiros.</p>
+  <div class="fig">
+    <div class="figttl">Quedas capturadas pelos 10% de quadrados de maior risco</div>
+    <div id="q2bars"></div>
+    <div class="howto"><b>Como ler</b><span>Cada barra é um jeito diferente de escolher os 10% de quadrados para vigiar. A linha tracejada em 10% é escolher ao acaso. Quanto mais longa a barra, melhor o critério aponta onde as árvores caem.</span></div>
+  </div>
+  <div class="fig">
+    <div class="figttl">Veja num evento real</div>
+    <label for="evsel" class="note">Escolha um dia de temporal</label>
+    <select id="evsel" class="sel"></select>
+    <div class="stat" id="evstat"></div>
+    <div id="evmap"></div>
+    <div class="legend"><span><i style="background:var(--accent);height:10px;width:12px;opacity:.35"></i>10% dos quadrados apontados pelo histórico (antes do dia)</span><span><i style="background:var(--s-em);height:8px;width:8px;border-radius:50%"></i>quedas registradas no dia</span></div>
+    <div class="howto"><b>Como ler</b><span>Os quadrados verdes foram escolhidos só com o histórico anterior ao dia. Os pontos laranja são as árvores que de fato caíram. Pontos dentro do verde são acertos.</span></div>
+  </div>
+  <div class="method">
+    <h3>O que isso significa</h3>
+    <p><b>O histórico de chamados é o melhor mapa de risco disponível.</b> Contar todos os chamados (poda, remoção, risco e quedas) funciona tão bem quanto contar só as quedas antigas. Ele captura onde há árvores na rua e onde as pessoas ligam.</p>
+    <p><b>Chuva local ajuda pouco no "onde".</b> Nos 37 eventos com pluviômetros funcionando (até dez/2024), a chuva medida sozinha apontou 21% das quedas; somada ao histórico, passou de 31% para 33%. A chuva forte costuma cobrir áreas grandes, e a queda depende mais de onde estão as árvores.</p>
+    <p><b>As primeiras quedas do dia mostram para onde o evento está indo.</b> Usando as primeiras 30% das quedas de cada dia (e os quadrados vizinhos), a escolha acerta 42% das restantes; com o histórico junto, 45%. Isso serve para despachar equipes durante o evento.</p>
+  </div>
+</section>
+
+<!-- P7 -->
+<section id="p7">
+  <div class="qn">Pergunta 6 · principal</div>
+  <h2>Com todos esses dados e o clima do dia, dá para dizer onde as equipes devem ficar de prontidão?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Sim, com um alerta que cresce conforme o tempo. Juntando o mapa de risco (histórico e pedidos recentes) com o clima do dia, a lista de prontidão fica com poucos quadrados em dias comuns, cerca de <b>140 em dias de alerta</b> e <b>235 em temporais</b>. Com o mesmo esforço total, isso pega <b>39% das quedas</b> de 2025–2026, o <b>dobro</b> de um mapa fixo (20%). Uma regra simples de dois níveis chega perto: <b>38%</b>.</p></div>
+  <p class="prose">Para cada quadrado de 1 km e cada dia, o modelo estima quantas árvores devem cair, usando só o que se sabe na manhã daquele dia: chamados e quedas anteriores no quadrado, pedidos dos últimos 7 e 30 dias, avaliações de risco das últimas 2 semanas, pedidos pendentes, quedas na cidade na véspera e chuva e vento do dia. Treinei com 2022–2024 e testei em 2025–2026. "Esforço" é a fração de quadrado-dias em prontidão: 5% equivale, em média, a 49 quadrados por dia.</p>
+
+  <div class="fig">
+    <div class="figttl">Quanto das quedas cada estratégia pega, para cada nível de esforço</div>
+    <div id="q7curve"></div>
+    <div class="legend" id="q7leg"></div>
+    <div class="howto"><b>Como ler</b><span>O eixo horizontal é o esforço: que fração de todos os quadrado-dias fica em prontidão. O vertical é a fração das quedas de 2025–2026 que aconteceu dentro deles. Quanto mais alta a linha, mais quedas a estratégia pega com o mesmo esforço. A linha tracejada laranja é o teto, se o modelo soubesse quantas árvores estão caindo na cidade naquele dia.</span></div>
+  </div>
+
+  <div class="fig">
+    <div class="figttl">O alerta cresce só quando o tempo pede (2025–2026)</div>
+    <div id="q7ts"></div>
+    <div class="howto"><b>Como ler</b><span>Em cima, quedas por dia na cidade. Embaixo, quantos quadrados o modelo coloca em prontidão no mesmo dia (esforço total de 5%). As barras verdes escuras são dias de alerta meteorológico. Os picos de prontidão coincidem com os picos de queda; na maior parte dos dias a lista fica quase vazia.</span></div>
+  </div>
+
+  <div class="fig">
+    <div class="figttl">Veja a lista de prontidão num dia real</div>
+    <div class="chips" id="q7chips"></div>
+    <div class="stat" id="q7stat"></div>
+    <div id="q7map"></div>
+    <div class="legend"><span><i style="background:var(--accent);height:10px;width:12px;opacity:.35"></i>quadrados em prontidão (decididos de manhã)</span><span><i style="background:var(--s-em);height:8px;width:8px;border-radius:50%"></i>quedas registradas no dia</span></div>
+    <div class="howto"><b>Como ler</b><span>Os quadrados verdes são a lista que o modelo teria entregue de manhã, com o clima do dia. Os pontos laranja são as árvores que caíram. Num dia calmo a lista fica vazia, e isso também é uma resposta.</span></div>
+  </div>
+
+  <div class="fig">
+    <div class="figttl">Boletim de prontidão em dois níveis</div>
+    <div class="tbl" style="border:0"><table id="q7bol"></table></div>
+    <div class="howto"><b>Como ler</b><span>Cada linha é um tipo de dia em 2025–2026. "Quedas pegas" é quantas aconteceram dentro dos quadrados em prontidão naquele tipo de dia. Dia de alerta: rajada ≥ 60 km/h, chuva ≥ 15 mm no dia ou ≥ 8 mm em uma hora (no dia ou na véspera). A regra simples também sobe para o nível de alerta quando houve 20 ou mais quedas na véspera.</span></div>
+  </div>
+
+  <div class="fig">
+    <div class="figttl">Áreas que encabeçam a lista em qualquer dia</div>
+    <div class="tbl" style="border:0"><table id="q7top"></table></div>
+    <div class="howto"><b>Como ler</b><span>Os 12 quadrados de maior risco no último dia da base (__FIM_DATA__), só com histórico e pedidos recentes. São os primeiros a entrar em prontidão quando o tempo piora. "Rua mais citada" é a rua com mais chamados dentro do quadrado de 1 km.</span></div>
+  </div>
+
+  <div class="method">
+    <h3>O que isso significa, e os limites</h3>
+    <p><b>O clima decide quando; o histórico decide onde.</b> Como na pergunta 5, são os quadrados com mais histórico que entram primeiro na lista. O ganho do clima vem de concentrar o esforço nos dias certos: com o mesmo total, 5% dos quadrado-dias, o mapa fixo pega 20% das quedas e o alerta ajustado ao tempo pega 39%.</p>
+    <p><b>Uma regra simples quase empata com o modelo.</b> Manter 10 quadrados em prontidão em dias comuns e 200 em dias de alerta usa 5,7% dos quadrado-dias e pega 38% das quedas. Dá para operar com uma planilha e a previsão do tempo.</p>
+    <p><b>Metade das quedas acontece em dias comuns e fica de fora.</b> Em 2025–2026 foram 2.577 quedas em dias sem alerta, espalhadas pela cidade; a lista pegou 26% delas. Para essas, a ferramenta certa é a da pergunta 3: tratar cada pedido de avaliação de risco como alerta de duas semanas.</p>
+    <p><b>O clima usado aqui é o observado, não o previsto.</b> Funciona como uma previsão perfeita. Com previsão real, de 12 a 24 horas antes, o resultado deve ser um pouco pior; o tamanho dessa perda só dá para medir guardando as previsões do dia a dia.</p>
+  </div>
+</section>
+
+<!-- P8 -->
+<section id="p8">
+  <div class="qn">Pergunta 7 · árvores</div>
+  <h2>Saber onde há mais árvores melhora a previsão?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Para prever <b>onde</b> as árvores caem, quase nada: o histórico de chamados já carrega essa informação (de 40,9% para 41,5% das quedas nos 10% de setores mais arriscados). Mas a cobertura de árvores revela um <b>viés de quem liga</b>: setores com a mesma cobertura e a mesma população fazem até 18 vezes menos pedidos, e lá a queda é proporcionalmente duas vezes mais comum que a prevenção.</p></div>
+  <p class="prose">Usei a cobertura de árvore urbana por setor censitário calculada no projeto anterior (ESA WorldCover, ponderada pela área construída em 150 m). Cada chamado já traz o código do setor, então o setor virou a unidade espacial: 13.474 setores, incluindo os que nunca tiveram chamado. O teste repete a pergunta 5: nos dias de evento, ordenar os setores só com o que se sabia antes e contar quantas quedas caem nos primeiros.</p>
+  <div class="fig">
+    <div class="figttl">Quedas capturadas nos setores de maior risco, em dias de evento</div>
+    <div id="trbars"></div>
+    <div class="legend"><span><i style="background:var(--accent);height:8px;width:12px"></i>vigiando 10% dos setores</span><span><i style="background:var(--ctl);height:8px;width:12px"></i>vigiando 5%</span></div>
+    <div class="howto"><b>Como ler</b><span>Cada linha é um jeito de escolher os setores a vigiar. "Só árvore e ocupação" usa cobertura de árvore, área construída, área e população, sem nenhum chamado. Se a última barra fosse bem maior que a penúltima, a árvore estaria trazendo informação nova. Ela é praticamente igual.</span></div>
+  </div>
+  <div class="two">
+    <div class="fig">
+      <div class="figttl">Mesma árvore, mesma população, chamados muito diferentes</div>
+      <div class="tbl" style="border:0"><table id="trterc"></table></div>
+      <div class="howto"><b>Como ler</b><span>Os 10.231 setores onde se esperariam ao menos 5 pedidos foram divididos em três grupos pelo quanto ligam em relação ao esperado pela cobertura de árvores, área e população. Os três têm a mesma cobertura média (7%) e populações parecidas. A última coluna diz quantas quedas houve para cada 100 pedidos de poda, remoção ou avaliação.</span></div>
+    </div>
+    <div class="fig">
+      <div class="figttl">Bairros que ligam muito menos (ou mais) que o esperado</div>
+      <div id="trbairro"></div>
+      <div class="howto"><b>Como ler</b><span>Razão entre os pedidos feitos e os esperados pela cobertura de árvores, área e população do bairro. 1× = liga o esperado. Barras à esquerda: ligam menos; à direita: ligam mais. Só bairros com pelo menos 200 pedidos esperados.</span></div>
+    </div>
+  </div>
+  <div class="method">
+    <h3>O que isso significa, e os limites</h3>
+    <p><b>Para a lista de prontidão, a árvore não muda nada.</b> Só 2,2% das quedas em dias de evento caíram em setores sem nenhum chamado anterior, que é onde ela mais poderia ajudar. Nos demais, o histórico já diz onde há árvores que dão problema. Sozinha, a cobertura de árvores aponta 27% das quedas, 2,4 vezes o acaso, mas bem menos que o histórico (41%).</p>
+    <p><b>Para a pergunta de pesquisa do projeto, ela é essencial.</b> Os bairros que ligam muito menos que o esperado são Maré, Manguinhos, Complexo do Alemão, Rocinha e Jacarezinho; os que ligam muito mais são Grajaú, Lagoa, Humaitá e Jardim Botânico. Onde se liga menos, a relação entre quedas e pedidos é o dobro (10,8 contra 5,2 por 100 pedidos): a árvore chega ao 1746 mais vezes já caída do que como pedido de poda. Um modelo treinado só com chamados vai reproduzir esse viés e mandar menos equipes para essas áreas.</p>
+    <p><b>Limites.</b> A cobertura de árvore por satélite não distingue árvore de rua de quintal ou encosta; em favelas boa parte pode não ser arborização viária atendida pela Comlurb. As quedas também dependem de alguém ligar, então "liga menos" afeta as duas pontas. O esperado foi estimado com o período todo e serve para descrever, não para prever.</p>
+  </div>
+</section>
+
+<!-- P6 -->
+<section id="p6">
+  <div class="qn">Pergunta 8 · dados</div>
+  <h2>Que dados de clima usamos, e o que eles cobrem?</h2>
+  <div class="answer"><span class="lab">Resposta</span><p>Dois tipos. Uma série de chuva e vento para a cidade toda até 2026 (Open-Meteo), boa para o "quando" mas grosseira no espaço. E os pluviômetros do data.rio (Alerta Rio e WebSirene), precisos no espaço, mas que <b>param em dezembro de 2024</b> e <b>não medem vento</b>.</p></div>
+  <div class="fig">
+    <div class="figttl">Período coberto por cada fonte</div>
+    <div id="coverage"></div>
+    <div class="howto"><b>Como ler</b><span>Cada barra mostra de quando a quando a fonte tem dados. A faixa laranja marca os anos em que os modelos de previsão foram testados (2025–2026); nesse período só o Open-Meteo está disponível.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>O que fazer com isso no projeto</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p><b>1. Tratar cada pedido de avaliação de risco como alerta de 2 semanas.</b> É a janela em que o risco de queda no local é várias vezes maior. Metade das quedas que tiveram pedido antes aconteceu na primeira semana; o prazo de vistoria que faz diferença é de dias, não de meses.</p>
+    <p><b>2. Usar o histórico como mapa de prontidão para temporais.</b> Os 10% de quadrados mais ativos recebem um terço das quedas. Na véspera de um alerta, posicionar equipes nessas áreas; durante o evento, redirecionar pelas primeiras quedas.</p>
+    <p><b>3. Melhorar o "quando" com previsão do tempo, não com chamados.</b> Chamados passados quase não antecipam o dia. Vento forte e chuva intensa sim, mas a grade de 10 km perde tempestades locais; vale buscar dados de estação para 2025–2026 (o portal do Alerta Rio tem séries por estação) e rajadas de estações do INMET.</p>
+    <p><b>4. Limpar os registros em lote antes de modelar.</b> Dezenas de chamados idênticos no mesmo endereço inflam qualquer contagem por logradouro.</p>
+    <p><b>5. Pedir a data de execução do serviço.</b> Sem ela não dá para saber se atender o pedido evita a queda, que é a pergunta mais importante para a gestão.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Glossário</h2>
+  <dl class="gl">
+    <dt>CEP-dia</dt><dd>Um CEP num dia específico. É a unidade usada para contar picos.</dd>
+    <dt>Pico emergencial</dt><dd>CEP-dia com 3 ou mais chamados de árvore caída ou risco de queda, em pelo menos 2 endereços diferentes (211 casos).</dd>
+    <dt>Mutirão / lote</dt><dd>CEP-dia com 5 ou mais chamados não emergenciais: em vários endereços da rua (mutirão, 83) ou no mesmo endereço (lote, 68).</dd>
+    <dt>Temporal / dia de evento</dt><dd>Dia com 40 ou mais quedas na cidade (30 dias). Na pergunta 5 uso um corte mais baixo, 20 ou mais (91 dias), para ter mais exemplos.</dd>
+    <dt>Controle</dt><dd>O mesmo lugar em outra época (um ano antes ou depois). Serve para separar "aqui sempre cai árvore" de "aqui caiu porque houve pedido".</dd>
+    <dt>Risco relativo</dt><dd>Quantas vezes mais quedas do que no controle. 1× = normal; 4× = quatro vezes o normal.</dd>
+    <dt>Captura nos 10%</dt><dd>Se você vigiar só os 10% de lugares que o critério considera mais arriscados, que fração das quedas acontece neles. Ao acaso, seria 10%.</dd>
+    <dt>Teste fora da amostra</dt><dd>O modelo aprende com 2022–2024 e é avaliado em 2025–2026, dados que ele não viu.</dd>
+  </dl>
+</section>
+
+<section>
+  <details>
+    <summary>Lista de todos os picos por CEP</summary>
+    <div style="display:grid;gap:12px;margin-top:12px">
+      <div class="chips" id="tblchips"></div>
+      <div class="tbl"><table id="peaktbl"></table></div>
+      <button class="btn" id="more" type="button">Mostrar todos</button>
+    </div>
+  </details>
+  <details>
+    <summary>Método detalhado</summary>
+    <div class="method" style="margin-top:12px">
+      <p><b>Chamados.</b> __N_CHAMADOS__ chamados de manejo arbóreo do 1746, 01/09/2022 a __FIM_DATA__. 97% têm coordenada; 63% com coordenada original e o restante geocodificado pelo trecho do logradouro, o que dá precisão de quarteirão.</p>
+      <p><b>Pergunta 3.</b> Pedido = qualquer chamado que não seja "Retirada de árvore caída" (156 mil). Queda = "Retirada de árvore caída" (9,2 mil). Vizinhança: até 30 m. Risco por janela = quedas por 1.000 pedidos por mês, dividido pelo mesmo cálculo com a data do pedido deslocada em 365 dias. Quedas no mesmo dia do pedido (menos de 12 h) foram descartadas, para não contar o mesmo incidente duas vezes. "Perto de temporal" = pedido feito entre 7 dias antes e 3 dias depois de um temporal.</p>
+      <p><b>Pergunta 4.</b> Regressão logística por CEP-dia com chamados do próprio CEP (1 a 365 dias), dos CEPs vizinhos (mesmos 5 primeiros dígitos), da cidade na véspera e clima Open-Meteo (chuva diária, chuva máxima em 1 h, rajada máxima, do dia e da véspera, e chuva dos 7 dias anteriores). Treino até 2024, teste 2025–2026. Gradient boosting foi testado e ficou pior (poucos casos de treino).</p>
+      <p><b>Pergunta 5.</b> Grade de 1 km. Para cada dia de evento, os quadrados são ordenados pelo critério calculado só com dados anteriores. O modelo combinado é uma regressão de Poisson treinada nos eventos anteriores (janela crescente). Chuva local: média ponderada pela distância dos 4 pluviômetros mais próximos (Alerta Rio + WebSirene), chuva máxima em 1 h no dia e na véspera.</p>
+      <p><b>Pergunta 6.</b> Painel quadrado × dia (976 quadrados × 1.361 dias). Regressão de Poisson com log(1+x) das variáveis do quadrado (chamados e quedas acumulados, quedas em 365 dias, pedidos em 7 e 30 dias, avaliações de risco em 14 dias, pedidos pendentes há até 1 ano), quedas na cidade na véspera e clima Open-Meteo do dia e da véspera, com interação entre histórico do quadrado e clima. Treino 2022–2024, teste 2025–2026. O esforço é aplicado sobre todos os quadrado-dias do teste: o limiar de risco é único, então o número de quadrados em prontidão varia por dia. Gradient boosting ficou parecido (38%).</p>
+      <p><b>Pergunta 7.</b> Arquivo <span class="mono">dados_finais_setor_v3_subtipos1a9.csv</span> (13.474 setores, Censo 2022). Junção pelo <span class="mono">cd_setor</span> de cada chamado (99% casam). Previsão: regressão de Poisson por setor em cada dia de evento (≥ 20 quedas), treinada nos eventos anteriores, com log(1+x) de chamados acumulados, quedas acumuladas, chamados em 30 e 365 dias; a versão com árvore acrescenta árvore urbana, árvore total, área construída, peso urbano, log da área e log da população. 74 eventos avaliados (os 15 primeiros só treinam). Esperado: regressão de Poisson dos pedidos não emergenciais do período inteiro nas mesmas variáveis de árvore e ocupação.</p>
+      <p><b>Clima.</b> Open-Meteo Historical Weather API (precipitação e rajada horárias em 5 células de ~10 km). data.rio no BigQuery (<span class="mono">datario.clima_pluviometro</span>): Alerta Rio 15 min (2022-08 a 2024-06) e 5 min (2024-02 a 2024-12), WebSirene (83 estações, 2022-11 a 2024-12); CEMADEN e INEA têm só alguns meses e não foram usados. O data.rio não tinha tabela de vento.</p>
+    </div>
+  </details>
+</section>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>window.__DATA__=__DATA__;</script>
+<script>const D=window.__DATA__;
+const $=s=>document.querySelector(s);
+const fmt=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=0)=>fmt(100*x,d)+'%';
+const CL={'Emergencial':{v:'--s-em',lab:'Emergencial',desc:'Árvores caídas ou risco de queda em vários endereços do mesmo CEP no mesmo dia. É o que mais se parece com um evento catastrófico, e quase metade ocorre em dia de temporal.'},
+ 'Mutirão':{v:'--s-mu',lab:'Mutirão de rua',desc:'Pedidos de poda para vários números da mesma rua abertos em poucas horas. Típico de associação de moradores ou de um agente cadastrando a rua inteira.'},
+ 'Lote':{v:'--s-lo',lab:'Lote no mesmo endereço',desc:'Dezenas de chamados idênticos no mesmo ponto, às vezes de hora em hora por dias. Inclui todos os maiores picos da base. É artefato de registro, não evento.'}};
+const col=c=>`var(${CL[c].v})`;
+const tip=$('#tip');
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const x=Math.min(e.clientX+14,innerWidth-290);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.hidden=true}
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const K=D.kpi;
+const cnt={};D.peaks.forEach(p=>cnt[p.c]=(cnt[p.c]||0)+1);
+$('#classes').innerHTML=Object.keys(CL).map(c=>`<div class="cls" style="--c:${col(c)}"><h3>${CL[c].lab}<em>${cnt[c]} picos</em></h3><p>${CL[c].desc}</p></div>`).join('');
+
+// chips helper
+function chips(container,opts,multi,onChange,init){
+  const st=new Set(init);
+  container.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.type='button';b.id=container.id+'-'+o.k;
+    b.innerHTML=(o.c?`<span class="sw" style="background:${o.c}"></span>`:'')+o.lab;b.setAttribute('aria-pressed',st.has(o.k));
+    b.onclick=()=>{if(multi){st.has(o.k)?st.delete(o.k):st.add(o.k)}else{st.clear();st.add(o.k)}
+      container.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',st.has(x.id.slice(container.id.length+1))));onChange(st)};
+    container.appendChild(b)});
+  onChange(st);
+}
+const clsOpts=Object.keys(CL).map(k=>({k,lab:CL[k].lab,c:col(k)}));
+
+// MAP
+(function(){
+  const lo0=-43.80,lo1=-43.09,la0=-23.10,la1=-22.73,k=1376,cx=Math.cos(22.9*Math.PI/180);
+  const W=Math.round((lo1-lo0)*k*cx),H=Math.round((la1-la0)*k);
+  const X=lo=>(lo-lo0)*k*cx, Y=la=>(la1-la)*k;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Mapa do Rio com os picos de chamados por CEP'},$('#map'));
+  const bg=el('g',{},svg);
+  // canvas-free: small rects for bg
+  let s='';D.bg.forEach(([la,lo])=>{s+=`M${X(lo).toFixed(1)} ${Y(la).toFixed(1)}h1.6v1.6h-1.6z`});
+  el('path',{d:s,fill:'var(--mapdot)'},bg);
+  const g=el('g',{},svg);
+  const ps=D.peaks.filter(p=>p.la!=null&&p.lo>lo0&&p.lo<lo1&&p.la>la0&&p.la<la1).sort((a,b)=>b.n-a.n);
+  const nodes=ps.map(p=>{const c=el('circle',{cx:X(p.lo),cy:Y(p.la),r:Math.max(3.5,2.2*Math.sqrt(p.n)),fill:col(p.c),'fill-opacity':.55,stroke:col(p.c),'stroke-width':1.2},g);
+    c.addEventListener('mousemove',e=>showTip(e,`<b>${p.b}</b><br>${p.r}<br>CEP ${p.cep} · ${p.d.split('-').reverse().join('/')}<br>${p.n} chamados · ${p.p} endereço(s)${p.q?` · ${p.q} quedas`:''}<br>${CL[p.c].lab}`));
+    c.addEventListener('mouseleave',hideTip);return [p,c]});
+  chips($('#mapchips'),clsOpts,true,st=>nodes.forEach(([p,c])=>c.style.display=st.has(p.c)?'':'none'),Object.keys(CL));
+})();
+
+// CURVE
+(function(){
+  const box=$('#curve');
+  function draw(c){
+    box.innerHTML='';const C=D.curves[c];
+    const W=760,H=300,m={l:46,r:34,t:40,b:34};
+    const ws=C.w.map(o=>o.w); const xs=w=>m.l+(w+9)/(17)*(W-m.l-m.r)+(w>0?0:0);
+    const pts=C.w.map(o=>({w:o.w,ev:o.ev*7,ct:o.ct*7}));
+    const ymax=Math.max(...pts.map(p=>p.ev),C.self*7)*1.15;
+    const y=v=>H-m.b-(v/ymax)*(H-m.t-m.b);
+    const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+    const step=ymax>0.6?0.2:0.1;
+    for(let v=0;v<=ymax;v+=step){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg).textContent=fmt(v,1)}
+    const x0=xs(0);
+    el('line',{x1:x0,x2:x0,y1:m.t-14,y2:H-m.b,stroke:'var(--fg)','stroke-width':1,'stroke-dasharray':'2 3'},svg);
+    const tl=el('text',{x:x0-8,y:m.t-22,'text-anchor':'end',style:'fill:var(--fg)'},svg);tl.textContent='dia do pico';
+    [-9,-6,-3,-1,1,3,6,8].forEach(w=>{el('text',{x:xs(w),y:H-m.b+18,'text-anchor':'middle'},svg).textContent=(w>0?'+':'')+w+' sem'});
+    el('line',{x1:m.l,x2:W-m.r,y1:y(C.self*7),y2:y(C.self*7),stroke:col(c),'stroke-width':1.5,'stroke-opacity':.45},svg);
+    const seg=(arr,key,attrs)=>{const L=arr.filter(p=>p.w<0),R=arr.filter(p=>p.w>0);[L,R].forEach(a=>el('path',Object.assign({d:a.map((p,i)=>(i?'L':'M')+xs(p.w)+' '+y(p[key])).join(''),fill:'none'},attrs),svg))};
+    seg(pts,'ct',{stroke:'var(--ctl)','stroke-width':2,'stroke-dasharray':'5 4'});
+    seg(pts,'ev',{stroke:col(c),'stroke-width':2.2});
+    pts.forEach(p=>{const cc=el('circle',{cx:xs(p.w),cy:y(p.ev),r:4,fill:col(c),stroke:'var(--surface)','stroke-width':2},svg);
+      const hit=el('rect',{x:xs(p.w)-18,y:m.t,width:36,height:H-m.t-m.b,fill:'transparent'},svg);
+      hit.addEventListener('mousemove',e=>showTip(e,`Semana ${p.w>0?'+':''}${p.w}<br>CEPs com pico: ${fmt(p.ev,3)} chamados/sem<br>CEPs sorteados: ${fmt(p.ct,3)}<br>Normal do próprio CEP: ${fmt(C.self*7,3)}`));
+      hit.addEventListener('mouseleave',hideTip)});
+    el('text',{x:x0+8,y:m.t-22,style:'fill:var(--fg)'},svg).textContent=`no dia: ${fmt(C.d0,1)} chamados (fora da escala)`;
+    $('#curvelegend').innerHTML=`<span><i style="background:${col(c)}"></i>CEPs com pico (${CL[c].lab.toLowerCase()})</span><span><i style="background:${col(c)};opacity:.45"></i>ritmo normal do próprio CEP</span><span><i class="dash"></i>CEPs sorteados, mesmo dia</span>`;
+    const S=D.selfc[c];
+    $('#curvecap').innerHTML=`Chamados por semana no CEP, média de ${S.n} picos com ao menos 1 ano de histórico. Nas 4 semanas antes, ${pct(S.frac_pre_zero)} desses CEPs não tiveram nenhum chamado; só ${pct(S.frac_above_p90)} estavam acima do seu próprio percentil 90.`;
+  }
+  chips($('#curvechips'),clsOpts,false,st=>draw([...st][0]),['Emergencial']);
+})();
+
+// window table
+(function(){
+  const P=D.prof,S=D.selfc;const cs=Object.keys(CL);
+  let h=`<thead><tr><th class="l">Medida</th>${cs.map(c=>`<th><span class="sw" style="background:${col(c)}"></span> ${CL[c].lab}</th>`).join('')}<th>CEP sorteado</th></tr></thead><tbody>`;
+  const row=(lab,f,ctl)=>`<tr><td class="l">${lab}</td>${cs.map(c=>`<td>${f(c)}</td>`).join('')}<td>${ctl}</td></tr>`;
+  h+=row('Teve ≥1 chamado nos 7 dias antes',c=>pct(P[c]['7'].ev_any),pct(P.Emergencial['7'].ctl_any));
+  h+=row('Teve ≥1 chamado nos 30 dias antes',c=>pct(P[c]['30'].ev_any),pct(P.Emergencial['30'].ctl_any));
+  h+=row('Teve ≥1 chamado nos 365 dias antes',c=>pct(P[c]['365'].ev_any),pct(P.Emergencial['365'].ctl_any));
+  h+=row('Média de chamados nos 365 dias antes',c=>fmt(P[c]['365'].ev_mean,1),fmt(P.Emergencial['365'].ctl_mean,1));
+  h+=row('Chamados nas 4 semanas antes (média)',c=>fmt(S[c].pre,2),'—');
+  h+=row('Mesmo CEP, 4 semanas normais (média)',c=>fmt(S[c].selfbase,2),'—');
+  h+=row('Nenhum chamado nas 4 semanas antes',c=>pct(S[c].frac_pre_zero),'—');
+  h+=row('4 semanas antes acima do p90 do CEP',c=>pct(S[c].frac_above_p90),'—');
+  $('#wintbl').innerHTML=h+'</tbody>';
+})();
+
+// CITY WEEK
+(function(){
+  const C=D.city.weekly;const W=1000,H=230,m={l:40,r:10,t:12,b:28};const n=C.d.length;
+  const ymax=Math.max(...C.queda)*1.05;const bw=(W-m.l-m.r)/n;
+  const y=v=>H-m.b-v/ymax*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#cityweek'));
+  [0,200,400,600].forEach(v=>{if(v>ymax)return;el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg).textContent=v});
+  C.d.forEach((d,i)=>{const v=C.queda[i];const big=v>=100;
+    const r=el('rect',{x:m.l+i*bw+0.5,y:y(v),width:Math.max(1,bw-1),height:H-m.b-y(v),fill:big?'var(--s-em)':'var(--ctl)',rx:1},svg);
+    r.addEventListener('mousemove',e=>showTip(e,`Semana de ${d.split('-').reverse().join('/')}<br>${v} quedas · ${C.tot[i]} chamados no total`));r.addEventListener('mouseleave',hideTip);
+    if(d.slice(5,10)<='01-07'&&d.slice(5,10)>='01-01'){el('text',{x:m.l+i*bw,y:H-8},svg).textContent=d.slice(0,4)}});
+})();
+
+// PEAK TABLE
+(function(){
+  let all=false,sel=new Set(Object.keys(CL));
+  function render(){const rows=D.peaks.filter(p=>sel.has(p.c)).sort((a,b)=>b.n-a.n||b.p-a.p);const v=all?rows:rows.slice(0,30);
+    $('#peaktbl').innerHTML=`<thead><tr><th class="l">Data</th><th class="l">CEP</th><th class="l">Bairro</th><th class="l">Rua</th><th class="l">Tipo</th><th>Chamados</th><th>Endereços</th><th>Quedas</th><th>Chamados 4 sem. antes</th><th>Chamados 1 ano antes</th></tr></thead><tbody>`+
+    v.map(p=>`<tr><td class="l mono">${p.d.split('-').reverse().join('/')}</td><td class="l mono">${p.cep.slice(0,5)}-${p.cep.slice(5)}</td><td class="l">${p.b??''}</td><td class="l">${p.r??''}</td><td class="l"><span class="sw" style="background:${col(p.c)}"></span> ${CL[p.c].lab}</td><td>${p.n}</td><td>${p.p}</td><td>${p.q}</td><td>${p.pre30}</td><td>${p.pre365}</td></tr>`).join('')+'</tbody>';
+    $('#more').textContent=all?'Mostrar só os 30 maiores':`Mostrar todos (${rows.length})`}
+  $('#more').onclick=()=>{all=!all;render()};
+  chips($('#tblchips'),clsOpts,true,st=>{sel=st;render()},Object.keys(CL));
+})();
+
+$('#intraday').innerHTML=`<thead><tr><th class="l">Início do temporal</th><th>Quedas no dia</th><th>Chamados no dia</th><th>Quedas na véspera</th><th>Hora da 10ª queda</th><th>Chuva (mm)</th><th>Máx. 1 h (mm)</th><th>Rajada (km/h)</th></tr></thead><tbody>`+
+ D.city.storm.slice().sort((a,b)=>b.quedas-a.quedas).map(s=>`<tr><td class="l mono">${s.dia.split('-').reverse().join('/')}</td><td>${s.quedas}</td><td>${s.total}</td><td>${s.quedas_dia_ant}</td><td>${s.hora_10_quedas}h</td><td>${fmt(s.chuva,1)}</td><td>${fmt(s.chuva_h,1)}</td><td class="${s.rajada>=60?'hl':''}">${s.rajada}</td></tr>`).join('')+'</tbody>';
+// WEATHER
+(function(){
+  const A=D.alerta;const items=[['Dias do período',A.dias],['Chamados de árvore caída',A.quedas],['Picos emergenciais por CEP',A.picos]];
+  const W=460,H=150,m={l:200,r:50,t:8,b:8},rh=44;const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#alertbars'));const x=v=>m.l+v*(W-m.l-m.r);
+  items.forEach(([lab,v],i)=>{const y0=m.t+i*rh+8;el('text',{x:m.l-8,y:y0+14,'text-anchor':'end',style:'fill:var(--fg2);font-size:11.5px'},svg).textContent=lab;
+    el('rect',{x:m.l,y:y0,width:x(1)-m.l,height:20,rx:3,fill:'var(--grid)'},svg);
+    el('rect',{x:m.l,y:y0,width:x(v)-m.l,height:20,rx:3,fill:i?'var(--s-em)':'var(--ctl)'},svg);
+    el('text',{x:x(v)+6,y:y0+15,style:'fill:var(--fg);font-size:12px'},svg).textContent=pct(v)});
+  const R=D.lrw.Emergencial;const names=['Só o próprio CEP','+ cidade até a véspera','+ clima só da véspera (observado)','+ clima do dia (previsão perfeita)','+ clima com alertas e interação','Referência: quedas na cidade no dia'];
+  const short=['Só o próprio CEP','+ cidade até a véspera','+ clima da véspera','+ clima do dia','+ clima com alertas','Ref.: quedas no dia'];
+  const W2=460,rowH=40,mm={l:176,r:44,t:6,b:20},H2=mm.t+mm.b+rowH*names.length;const s2=el('svg',{viewBox:`0 0 ${W2} ${H2}`},$('#barw'));const x2=v=>mm.l+v*(W2-mm.l-mm.r);
+  [0,.25,.5,.75,1].forEach(v=>{el('line',{x1:x2(v),x2:x2(v),y1:mm.t,y2:H2-mm.b,stroke:'var(--grid)'},s2);el('text',{x:x2(v),y:H2-4,'text-anchor':'middle'},s2).textContent=v*100+'%'});
+  names.forEach((n,i)=>{const r=R[n].recall_top;const y0=mm.t+i*rowH+6;const ref=i===names.length-1;
+    el('text',{x:mm.l-8,y:y0+13,'text-anchor':'end',style:'fill:var(--fg2);font-size:11.5px'},s2).textContent=short[i];
+    const a=el('rect',{x:mm.l,y:y0,width:x2(r['0.05'])-mm.l,height:13,rx:3,fill:ref?'var(--s-em)':'var(--accent)','fill-opacity':ref?.55:1},s2);
+    const b=el('rect',{x:mm.l,y:y0+16,width:x2(r['0.01'])-mm.l,height:8,rx:2,fill:'var(--ctl)'},s2);
+    el('text',{x:x2(r['0.05'])+5,y:y0+11,style:'fill:var(--fg);font-size:11px'},s2).textContent=pct(r['0.05']);
+    [a,b].forEach(z=>{z.addEventListener('mousemove',e=>showTip(e,`${short[i]}<br>Top 5%: ${pct(r['0.05'])}<br>Top 1%: ${pct(r['0.01'])}<br>AUC ${fmt(R[n].auc,2)}`));z.addEventListener('mouseleave',hideTip)})});
+})();
+
+
+// TOC
+(function(){
+  const T=[
+    ['p1','Pergunta 1','O que é um pico de chamados num CEP?','Um dia com vários chamados no mesmo CEP. Só 211 são emergências reais; os maiores são registros repetidos.',false],
+    ['p2','Pergunta 2','Os chamados anteriores avisam que um pico vem?','Pouco. Dizem onde, quase não dizem quando: 55% dos picos vêm de CEPs sem chamado no mês anterior.',false],
+    ['p3','Pergunta 3','Em quanto tempo um pedido vira emergência?','Rápido: metade das quedas com pedido prévio ocorre em até 7 dias. O risco extra dura cerca de 1 mês.',true],
+    ['p4','Pergunta 4','Dá para prever o dia do pico?','Em parte. Chamados acham 40% dos picos; com chuva e vento, 47%. O tempo é o que mais pesa.',false],
+    ['p5','Pergunta 5','Dado um temporal, dá para prever onde?','Sim, em boa parte: 10% das áreas recebem 35% das quedas; com as primeiras quedas do dia, 45%.',true],
+    ['p7','Pergunta 6','Onde as equipes devem ficar de prontidão?','Num alerta que cresce com o tempo: poucas áreas em dia comum, ~140 em dia de alerta. Pega o dobro de quedas que um mapa fixo.',true],
+    ['p8','Pergunta 7','Saber onde há árvores melhora a previsão?','Quase nada para o onde (41% → 41,5%). Mas mostra que áreas como Maré e Rocinha ligam até 18× menos que o esperado.',false],
+    ['p6','Pergunta 8','Que dados de clima temos?','Open-Meteo para a cidade até 2026; pluviômetros do data.rio só até dez/2024 e sem vento.',false]];
+  $('#toc').innerHTML=T.map(([id,n,q,a,m])=>`<a class="qcard${m?' main':''}" href="#${id}"><span class="qn">${n}</span>${m?'<span class="tag">principal</span>':''}<b>${q}</b><span>${a}</span></a>`).join('');
+})();
+
+// Q3 hazard chart
+(function(){
+  const G=D.q1.groups; const labels=['0–3 dias','3–7 dias','1–2 sem.','2–4 sem.','1–2 meses','2–3 meses','3–6 meses'];
+  const opts=[['Todos os pedidos','Todos'],['Avaliação de risco','Avaliação de risco'],['Poda','Poda'],['Remoção','Remoção'],['Atendido','Atendidos'],['Não atendido ou aberto','Não atendidos / abertos'],['Pedidos em dias calmos','Dias calmos'],['Pedidos perto de temporal','Perto de temporal']];
+  const box=$('#hz');
+  function draw(g){
+    box.innerHTML='';const r=G[g].ratio;const W=760,H=290,m={l:44,r:12,t:30,b:36};
+    const ymax=Math.max(8,Math.ceil(Math.max(...r)*1.15/2)*2);const useLog=ymax>10;
+    const y=v=>{const f=useLog?Math.log(v)/Math.log(ymax*1.1):v/ymax;return H-m.b-Math.max(0,f)*(H-m.t-m.b)};
+    const bw=(W-m.l-m.r)/r.length;const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+    const ticks=useLog?[1,2,5,10,20]:[0,2,4,6,8].filter(v=>v<=ymax);
+    ticks.forEach(v=>{if(v>0||!useLog){el('line',{x1:m.l,x2:W-m.r,y1:y(Math.max(v,useLog?1:0)),y2:y(Math.max(v,useLog?1:0)),stroke:'var(--grid)'},svg);el('text',{x:m.l-6,y:y(Math.max(v,useLog?1:0))+4,'text-anchor':'end'},svg).textContent=v+'×'}});
+    r.forEach((v,i)=>{const x=m.l+i*bw+bw*0.15,w=bw*0.7,base=y(1),top=y(Math.max(v,useLog?1.0001:0));
+      const hot=v>=2;const rr=el('rect',{x,y:Math.min(top,base),width:w,height:Math.max(2,Math.abs(base-top)),rx:3,fill:hot?'var(--s-em)':'var(--ctl)'},svg);
+      el('text',{x:x+w/2,y:Math.min(top,base)-6,'text-anchor':'middle',style:'fill:var(--fg);font-size:12px'},svg).textContent=fmt(v,1)+'×';
+      el('text',{x:x+w/2,y:H-m.b+18,'text-anchor':'middle'},svg).textContent=labels[i];
+      rr.addEventListener('mousemove',e=>showTip(e,`${labels[i]} depois do pedido<br>${fmt(v,1)} vezes o risco normal do local`));rr.addEventListener('mouseleave',hideTip)});
+    el('line',{x1:m.l,x2:W-m.r,y1:y(1),y2:y(1),stroke:'var(--fg)','stroke-dasharray':'4 3'},svg);
+    el('text',{x:W-m.r,y:m.t-6,'text-anchor':'end',style:'fill:var(--fg)'},svg).textContent='linha tracejada: 1× = risco normal do local';
+    const a=G[g];$('#hzcap').innerHTML=`<span class="stat">${opts.find(o=>o[0]===g)[1]} (${fmt(a.n)} pedidos): <b>${fmt(a.real30/10,1)}%</b> tiveram queda a até 30 m no mês seguinte, contra ${fmt(a.plac30/10,1)}% esperados no mesmo local.</span>${useLog?' <span class="note">Escala logarítmica.</span>':''}`;
+  }
+  chips($('#hzchips'),opts.map(([k,l])=>({k,lab:l})),false,st=>draw([...st][0]),['Todos os pedidos']);
+})();
+
+// Q3 queda side
+(function(){
+  const Q=D.q1.queda;const ks=['3','7','30','90','365'];const lab={'3':'3 dias','7':'7 dias','30':'30 dias','90':'90 dias','365':'1 ano'};
+  const W=440,H=240,m={l:36,r:10,t:16,b:34};const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#qside'));
+  const y=v=>H-m.b-v/0.6*(H-m.t-m.b);const gw=(W-m.l-m.r)/ks.length;
+  [0,.2,.4,.6].forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'},svg);el('text',{x:m.l-5,y:y(v)+4,'text-anchor':'end'},svg).textContent=v*100+'%'});
+  ks.forEach((k,i)=>{const x=m.l+i*gw+gw*0.12,w=gw*0.36;
+    [[Q.real[k],'var(--accent)','com pedido antes'],[Q.plac[k],'var(--ctl)','controle: mesmo ponto 1 ano antes']].forEach(([v,c,t],j)=>{
+      const r=el('rect',{x:x+j*(w+2),y:y(v),width:w,height:H-m.b-y(v),rx:2,fill:c},svg);
+      r.addEventListener('mousemove',e=>showTip(e,`Janela de ${lab[k]} antes da queda<br>${t}: ${pct(v,1)}`));r.addEventListener('mouseleave',hideTip)});
+    el('text',{x:x+w,y:y(Q.real[k])-5,'text-anchor':'middle',style:'fill:var(--fg);font-size:11px'},svg).textContent=pct(Q.real[k]);
+    el('text',{x:x+w,y:H-m.b+16,'text-anchor':'middle'},svg).textContent=lab[k]});
+  el('text',{x:m.l,y:H-4},svg).textContent='janela antes da queda →';
+})();
+// Q3 lag histogram
+(function(){
+  const h=D.q1.lag_hist;const lab=['<1','1','2','3–4','5–6','7–9','10–13','14–20','21–30'];
+  const W=440,H=240,m={l:36,r:10,t:16,b:34};const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#laghist'));
+  const ymax=Math.max(...h)*1.15;const y=v=>H-m.b-v/ymax*(H-m.t-m.b);const bw=(W-m.l-m.r)/h.length;
+  [0,50,100,150].forEach(v=>{if(v>ymax)return;el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'},svg);el('text',{x:m.l-5,y:y(v)+4,'text-anchor':'end'},svg).textContent=v});
+  let acc=0;const tot=h.reduce((a,b)=>a+b,0);
+  h.forEach((v,i)=>{acc+=v;const r=el('rect',{x:m.l+i*bw+2,y:y(v),width:bw-4,height:H-m.b-y(v),rx:2,fill:i<=4?'var(--s-em)':'var(--ctl)'},svg);
+    const a=acc;r.addEventListener('mousemove',e=>showTip(e,`${lab[i]} dias depois do pedido: ${v} quedas<br>acumulado: ${pct(a/tot)}`));r.addEventListener('mouseleave',hideTip);
+    el('text',{x:m.l+i*bw+bw/2,y:H-m.b+16,'text-anchor':'middle'},svg).textContent=lab[i]});
+  el('text',{x:m.l,y:H-4},svg).textContent='dias entre o pedido e a queda →';
+  el('text',{x:W-m.r,y:m.t,'text-anchor':'end',style:'fill:var(--fg)'},svg).textContent='laranja: até 6 dias (metade das quedas)';
+})();
+// Q3 status
+(function(){
+  const S=D.q1.status;const order=[['Ainda aberto quando a árvore caiu','var(--s-em)'],['Fechado como não atendido','var(--s-mu)'],['Fechado (atendido/parcial) antes da queda','var(--ctl)']];
+  const W=760,H=40;const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#statusbar'));let x=0;
+  order.forEach(([k,c])=>{const v=S[k]||0;const w=v*W;const r=el('rect',{x:x+1,y:4,width:Math.max(0,w-2),height:30,rx:3,fill:c},svg);
+    if(w>60)el('text',{x:x+8,y:24,style:'fill:#fff;font-size:13px;font-weight:600'},svg).textContent=pct(v);
+    r.addEventListener('mousemove',e=>showTip(e,`${k}: ${pct(v)}`));r.addEventListener('mouseleave',hideTip);x+=w});
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML=order.map(([k,c])=>`<span><i style="background:${c};height:10px;width:12px"></i>${k} (${pct(S[k]||0)})</span>`).join('');$('#statusbar').appendChild(lg);
+})();
+
+// Q5 bars
+(function(){
+  const S=D.q2,N=D.q2now;
+  const rows=[['Acaso (quadrado sorteado)',S['Acaso (célula sorteada)']['0.1'],'ctl'],
+   ['Pedidos pendentes ou não atendidos',S['Pedidos pendentes / não atendidos']['0.1'],'acc'],
+   ['Pedidos nos últimos 30 dias',S['Pedidos nos últimos 30 dias']['0.1'],'acc'],
+   ['Quedas em temporais anteriores',S['Quedas em eventos anteriores']['0.1'],'acc'],
+   ['Quedas no histórico',S['Quedas no histórico']['0.1'],'acc'],
+   ['Todos os chamados no histórico',S['Chamados (todos) no histórico']['0.1'],'acc'],
+   ['Chuva local medida (37 eventos)',S['Chuva local (estações)']['0.1'],'mu'],
+   ['Histórico + chuva local (27 eventos)',S['Modelo: histórico + chuva local']['0.1'],'mu'],
+   ['Primeiras quedas do dia',N['Primeiras quedas do dia (vizinhança 3×3 km)'],'em'],
+   ['Histórico + primeiras quedas do dia',N['Histórico + primeiras quedas'],'em']];
+  const col={ctl:'var(--ctl)',acc:'var(--accent)',mu:'var(--s-mu)',em:'var(--s-em)'};
+  const W=760,rh=30,m={l:300,r:50,t:8,b:24},H=m.t+m.b+rh*rows.length;const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#q2bars'));
+  const x=v=>m.l+v/0.5*(W-m.l-m.r);
+  [0,.1,.2,.3,.4,.5].forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,stroke:'var(--grid)'},svg);el('text',{x:x(v),y:H-6,'text-anchor':'middle'},svg).textContent=v*100+'%'});
+  rows.forEach(([l,v,c],i)=>{const y0=m.t+i*rh+6;el('text',{x:m.l-8,y:y0+12,'text-anchor':'end',style:'fill:var(--fg2);font-size:12px'},svg).textContent=l;
+    const r=el('rect',{x:m.l,y:y0,width:x(v)-m.l,height:16,rx:3,fill:col[c]},svg);
+    el('text',{x:x(v)+6,y:y0+12,style:'fill:var(--fg);font-size:12px'},svg).textContent=pct(v);
+    r.addEventListener('mousemove',e=>showTip(e,`${l}<br>${pct(v)} das quedas caíram nos 10% de quadrados escolhidos<br>${fmt(v/0.1,1)}× o acaso`));r.addEventListener('mouseleave',hideTip)});
+  el('line',{x1:x(.1),x2:x(.1),y1:m.t,y2:H-m.b,stroke:'var(--fg)','stroke-dasharray':'4 3'},svg);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<span><i style="background:var(--accent);height:8px;width:12px"></i>só histórico de chamados</span><span><i style="background:var(--s-mu);height:8px;width:12px"></i>com chuva dos pluviômetros</span><span><i style="background:var(--s-em);height:8px;width:12px"></i>com as primeiras quedas do evento</span>';$('#q2bars').appendChild(lg);
+})();
+
+// Q5 event map
+(function(){
+  const M=D.q2map;const lo0=-43.80,lo1=-43.09,la0=-23.10,la1=-22.73,k=1376,cx=Math.cos(22.9*Math.PI/180);
+  const W=Math.round((lo1-lo0)*k*cx),H=Math.round((la1-la0)*k);const X=lo=>(lo-lo0)*k*cx,Y=la=>(la1-la)*k;
+  const cellRect=c=>{const gx=Math.floor(c/100),gy=c%100;const lo=gx/102.5-43.8,la=gy/110.6-23.1;return [X(lo),Y(la+1/110.6),(1/102.5)*k*cx,(1/110.6)*k]};
+  const sel=$('#evsel');
+  M.ev.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${e.d.split('-').reverse().join('/')} · ${e.n} quedas`;sel.appendChild(o)});
+  let def=M.ev.findIndex(e=>e.d==='2026-04-03');sel.value=def<0?0:def;
+  function draw(){const e=M.ev[+sel.value];const box=$('#evmap');box.innerHTML='';
+    const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+    let s='';D.bg.forEach(([la,lo])=>{s+=`M${X(lo).toFixed(1)} ${Y(la).toFixed(1)}h1.4v1.4h-1.4z`});el('path',{d:s,fill:'var(--mapdot)'},svg);
+    e.top.forEach(i=>{const [x,y,w,h]=cellRect(M.cells[i]);el('rect',{x,y,width:w,height:h,fill:'var(--accent)','fill-opacity':.32,stroke:'var(--accent)','stroke-opacity':.5,'stroke-width':.6},svg)});
+    e.pts.forEach(([la,lo])=>{if(lo<lo0||lo>lo1||la<la0||la>la1)return;el('circle',{cx:X(lo),cy:Y(la),r:3.6,fill:'var(--s-em)',stroke:'var(--surface)','stroke-width':1},svg)});
+    $('#evstat').innerHTML=`Neste dia, <b>${pct(e.cap)}</b> das ${e.n} quedas caíram nos quadrados apontados (ao acaso seriam 10%).`+(e.rain?` <span class="note">Chuva máx. em 1 h nos pluviômetros: ${fmt(e.rain.max,1)} mm (mediana entre estações ${fmt(e.rain.med,1)} mm).</span>`:'');}
+  sel.addEventListener('change',draw);draw();
+})();
+
+// Q6 coverage
+(function(){
+  const src=[['Chamados 1746','2022-09-01','__FIM_ISO__','var(--fg2)','__N_CHAMADOS__ chamados'],
+   ['Open-Meteo (chuva + rajada)','2022-08-01','__CLIMA_FIM_ISO__','var(--accent)','5 pontos da cidade, grade ~10 km'],
+   ['Alerta Rio (pluviômetros)','2022-08-01','2024-12-16','var(--s-mu)','33 estações, a cada 15 e 5 min'],
+   ['WebSirene (pluviômetros)','2022-11-30','2024-12-17','var(--s-mu)','83 estações em comunidades'],
+   ['CEMADEN','2023-12-13','2024-04-09','var(--ctl)','26 estações, poucos meses (não usado)'],
+   ['INEA','2024-03-04','2024-04-01','var(--ctl)','5 estações, 1 mês (não usado)']];
+  const t0=Date.parse('2022-07-01'),t1=Date.parse('2026-10-31');const W=760,rh=34,m={l:230,r:12,t:22,b:24},H=m.t+m.b+rh*src.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#coverage'));const x=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r);
+  el('rect',{x:x(Date.parse('2025-01-01')),y:m.t-14,width:x(Date.parse('2026-09-20'))-x(Date.parse('2025-01-01')),height:H-m.b-m.t+14,fill:'var(--s-em)','fill-opacity':.12},svg);
+  el('text',{x:x(Date.parse('2025-01-01'))+4,y:m.t-4,style:'fill:var(--s-em)'},svg).textContent='período de teste';
+  [2023,2024,2025,2026].forEach(yy=>{const xx=x(Date.parse(yy+'-01-01'));el('line',{x1:xx,x2:xx,y1:m.t,y2:H-m.b,stroke:'var(--grid)'},svg);el('text',{x:xx,y:H-6,'text-anchor':'middle'},svg).textContent=yy});
+  src.forEach(([l,a,b,c,d],i)=>{const y0=m.t+i*rh+6;el('text',{x:m.l-8,y:y0+13,'text-anchor':'end',style:'fill:var(--fg2);font-size:12px'},svg).textContent=l;
+    const r=el('rect',{x:x(Date.parse(a)),y:y0,width:x(Date.parse(b))-x(Date.parse(a)),height:18,rx:3,fill:c},svg);
+    r.addEventListener('mousemove',e=>showTip(e,`${l}<br>${a.split('-').reverse().join('/')} a ${b.split('-').reverse().join('/')}<br>${d}`));r.addEventListener('mouseleave',hideTip)});
+})();
+
+// Q7
+(function(){
+  const O=D.q7;const bud=['0.005','0.01','0.02','0.05','0.1'];
+  const S=[['Mapa fixo (só histórico)','Mapa fixo','var(--ctl)',''],['Histórico + pedidos recentes','+ pedidos recentes','var(--s-mu)',''],
+    ['+ cidade na véspera','+ quedas na véspera','var(--s-lo)',''],['+ clima do dia','+ clima do dia','var(--accent)',''],
+    ['Referência: quedas da cidade no dia','Teto','var(--s-em)','5 4']];
+  const W=760,H=320,m={l:46,r:150,t:14,b:36};const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#q7curve'));
+  const xs=b=>m.l+(Math.log(+b)-Math.log(0.005))/(Math.log(0.1)-Math.log(0.005))*(W-m.l-m.r);const y=v=>H-m.b-v/0.7*(H-m.t-m.b);
+  [0,.1,.2,.3,.4,.5,.6,.7].forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg).textContent=Math.round(v*100)+'%'});
+  bud.forEach(b=>{el('text',{x:xs(b),y:H-m.b+18,'text-anchor':'middle'},svg).textContent=fmt(+b*100,+b<0.01?1:0)+'%'});
+  el('text',{x:(m.l+W-m.r)/2,y:H-4,'text-anchor':'middle'},svg).textContent='esforço: % dos quadrado-dias em prontidão (escala log)';
+  S.forEach(([k,l,c,da])=>{const v=bud.map(b=>O.res[k][b]);
+    el('path',{d:v.map((q,i)=>(i?'L':'M')+xs(bud[i])+' '+y(q)).join(''),fill:'none',stroke:c,'stroke-width':k==='+ clima do dia'?3:2,'stroke-dasharray':da},svg);
+    v.forEach((q,i)=>{const cc=el('circle',{cx:xs(bud[i]),cy:y(q),r:4.5,fill:c,stroke:'var(--surface)','stroke-width':2},svg);
+      cc.addEventListener('mousemove',e=>showTip(e,`${l}<br>esforço ${fmt(+bud[i]*100,1)}% (≈${Math.round(+bud[i]*976)} quadrados/dia em média)<br>pega ${pct(q)} das quedas`));cc.addEventListener('mouseleave',hideTip)});
+    el('text',{x:W-m.r+8,y:y(v[4])+4,style:`fill:var(--fg2);font-size:11px`},svg).textContent=l.length>22?l.slice(0,21)+'…':l});
+  // fix label overlaps: nudge by sorting
+  $('#q7leg').innerHTML=S.map(([k,l,c,da])=>`<span><i style="background:${c}${da?';opacity:.8':''}"></i>${l}</span>`).join('');
+  // timeseries two panels
+  const T=O.ser;const n=T.d.length;const W2=1000,H1=130,H2=130,g=26,ml=44,mr=10;const svg2=el('svg',{viewBox:`0 0 ${W2} ${H1+H2+g+24}`},$('#q7ts'));
+  const bw=(W2-ml-mr)/n;const qmax=Math.max(...T.q);const nmax=Math.max(...T.n);
+  const y1=v=>H1-v/qmax*(H1-14);const y2=v=>H1+g+H2-v/nmax*(H2-14);
+  [0,100,200,300].forEach(v=>{if(v>qmax)return;el('line',{x1:ml,x2:W2-mr,y1:y1(v),y2:y1(v),stroke:'var(--grid)'},svg2);el('text',{x:ml-5,y:y1(v)+4,'text-anchor':'end'},svg2).textContent=v});
+  [0,200,400].forEach(v=>{if(v>nmax)return;el('line',{x1:ml,x2:W2-mr,y1:y2(v),y2:y2(v),stroke:'var(--grid)'},svg2);el('text',{x:ml-5,y:y2(v)+4,'text-anchor':'end'},svg2).textContent=v});
+  el('text',{x:ml,y:10,style:'fill:var(--fg2)'},svg2).textContent='quedas na cidade por dia';
+  el('text',{x:ml,y:H1+g+8,style:'fill:var(--fg2)'},svg2).textContent='quadrados em prontidão no dia';
+  T.d.forEach((d,i)=>{const x=ml+i*bw;
+    el('rect',{x,y:y1(T.q[i]),width:Math.max(1,bw-.3),height:H1-y1(T.q[i]),fill:'var(--s-em)'},svg2);
+    el('rect',{x,y:y2(T.n[i]),width:Math.max(1,bw-.3),height:H1+g+H2-y2(T.n[i]),fill:T.al[i]?'var(--accent)':'var(--ctl)'},svg2);
+    const hit=el('rect',{x,y:0,width:Math.max(2,bw),height:H1+g+H2,fill:'transparent'},svg2);
+    hit.addEventListener('mousemove',e=>showTip(e,`${d.split('-').reverse().join('/')}${T.al[i]?' · dia de alerta':''}<br>${T.q[i]} quedas<br>${T.n[i]} quadrados em prontidão<br>${T.cap[i]} quedas dentro deles`));hit.addEventListener('mouseleave',hideTip);
+    if(d.endsWith('-01-01')||d.endsWith('-07-01'))el('text',{x,y:H1+g+H2+16},svg2).textContent=d.slice(5,7)+'/'+d.slice(0,4)});
+  // example maps
+  const lo0=-43.80,lo1=-43.09,la0=-23.10,la1=-22.73,k=1376,cx=Math.cos(22.9*Math.PI/180);
+  const Wm=Math.round((lo1-lo0)*k*cx),Hm=Math.round((la1-la0)*k);const X=lo=>(lo-lo0)*k*cx,Y=la=>(la1-la)*k;
+  const cellRect=c=>{const gx=Math.floor(c/100),gy=c%100;const lo=gx/102.5-43.8,la=gy/110.6-23.1;return [X(lo),Y(la+1/110.6),(1/102.5)*k*cx,(1/110.6)*k]};
+  const lab={'2026-07-29':'29/07/2026 · ventania','2025-04-05':'05/04/2025 · chuva forte','2026-04-02':'02/04/2026 · temporal','2025-06-10':'10/06/2025 · dia comum'};
+  function draw(i){const e=O.ex[i];const box=$('#q7map');box.innerHTML='';const s=el('svg',{viewBox:`0 0 ${Wm} ${Hm}`},box);
+    let p='';D.bg.forEach(([la,lo])=>{p+=`M${X(lo).toFixed(1)} ${Y(la).toFixed(1)}h1.4v1.4h-1.4z`});el('path',{d:p,fill:'var(--mapdot)'},s);
+    e.al.forEach(ci=>{const [x,y,w,h]=cellRect(O.cells[ci]);el('rect',{x,y,width:w,height:h,fill:'var(--accent)','fill-opacity':.32,stroke:'var(--accent)','stroke-opacity':.5,'stroke-width':.6},s)});
+    e.pts.forEach(([la,lo])=>{if(lo<lo0||lo>lo1||la<la0||la>la1)return;el('circle',{cx:X(lo),cy:Y(la),r:3.4,fill:'var(--s-em)',stroke:'var(--surface)','stroke-width':1},s)});
+    $('#q7stat').innerHTML=`Clima do dia: chuva média ${fmt(e.chuva,1)} mm, máx. ${fmt(e.chuva_h,1)} mm em 1 h, rajada ${e.rajada} km/h; ${e.ontem} ${e.ontem===1?'queda':'quedas'} na véspera. → <b>${e.al.length}</b> quadrados em prontidão; ${e.n} quedas no dia, <b>${pct(e.cap)}</b> dentro da lista.`;}
+  chips($('#q7chips'),O.ex.map((e,i)=>({k:String(i),lab:lab[e.d]})),false,st=>draw(+[...st][0]),['0']);
+  const P=O.ops;
+  $('#q7bol').innerHTML=`<thead><tr><th class="l">Tipo de dia</th><th>Dias</th><th>Quadrados em prontidão (média)</th><th>Regra simples</th><th>Quedas</th><th>Quedas pegas pelo modelo</th></tr></thead><tbody>
+  <tr><td class="l">Dia comum</td><td>${P.normal_dias}</td><td>${fmt(P.normal_cel,0)} <span class="note">(mediana ${P.normal_med})</span></td><td>10</td><td>${fmt(P.normal_q)}</td><td>${fmt(P.normal_capt)} (${pct(P.normal_capt/P.normal_q)})</td></tr>
+  <tr><td class="l">Dia de alerta</td><td>${P.alerta_dias}</td><td>${fmt(P.alerta_cel,0)} <span class="note">(mediana ${P.alerta_med})</span></td><td>200</td><td>${fmt(P.alerta_q)}</td><td class="hl">${fmt(P.alerta_capt)} (${pct(P.alerta_capt/P.alerta_q)})</td></tr>
+  <tr><td class="l">… dos quais temporal (≥40 quedas)</td><td>${P.storm_dias}</td><td>${fmt(P.storm_cel,0)}</td><td>200</td><td>—</td><td>${pct(P.storm_cap)}</td></tr>
+  <tr><td class="l"><b>Total</b></td><td>628</td><td>49</td><td>${pct(O.regra.budget,1)} dos quadrado-dias</td><td>${fmt(P.normal_q+P.alerta_q)}</td><td><b>${pct((P.normal_capt+P.alerta_capt)/(P.normal_q+P.alerta_q))}</b> · regra simples: ${pct(O.regra.cap)}</td></tr></tbody>`;
+  $('#q7top').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Bairro</th><th class="l">Rua mais citada</th><th>Chamados no quadrado</th><th>Quedas no quadrado</th></tr></thead><tbody>`+
+    O.top.map((t,i)=>`<tr><td class="l">${i+1}</td><td class="l">${t.bairro}</td><td class="l">${t.rua}</td><td>${fmt(t.n)}</td><td>${fmt(t.q)}</td></tr>`).join('')+'</tbody>';
+})();
+
+// TREE
+(function(){
+  const R=D.tree.res.out;const rows=[['Acaso','Acaso','var(--ctl)'],['Só árvore e ocupação','Só árvore e ocupação','var(--s-lo)'],['Só histórico de chamados','Só histórico de chamados','var(--accent)'],['Histórico + árvore','Histórico + árvore','var(--accent)']];
+  const W=760,rh=40,m={l:220,r:60,t:8,b:24},H=m.t+m.b+rh*rows.length;const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},$('#trbars'));const x=v=>m.l+v/0.5*(W-m.l-m.r);
+  [0,.1,.2,.3,.4,.5].forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,stroke:'var(--grid)'},svg);el('text',{x:x(v),y:H-6,'text-anchor':'middle'},svg).textContent=v*100+'%'});
+  rows.forEach(([k,l,c],i)=>{const a=R[k]['n_0.1'],b=R[k]['n_0.05'];const y0=m.t+i*rh+6;
+    el('text',{x:m.l-8,y:y0+13,'text-anchor':'end',style:'fill:var(--fg2);font-size:12px'},svg).textContent=l;
+    const r1=el('rect',{x:m.l,y:y0,width:x(a)-m.l,height:15,rx:3,fill:c},svg);const r2=el('rect',{x:m.l,y:y0+18,width:x(b)-m.l,height:8,rx:2,fill:'var(--ctl)'},svg);
+    el('text',{x:x(a)+6,y:y0+12,style:'fill:var(--fg);font-size:12px'},svg).textContent=pct(a,1);
+    [r1,r2].forEach(z=>{z.addEventListener('mousemove',e=>showTip(e,`${l}<br>10% dos setores: ${pct(a,1)} das quedas<br>5% dos setores: ${pct(b,1)}`));z.addEventListener('mouseleave',hideTip)})});
+  const T=D.tree.terc;
+  $('#trterc').innerHTML=`<thead><tr><th class="l">Grupo de setores</th><th>Pedidos</th><th>Quedas</th><th>Quedas por 100 pedidos</th></tr></thead><tbody>`+
+    T.map(t=>`<tr><td class="l">${t.grupo}</td><td>${fmt(t.pedidos)}</td><td>${fmt(t.quedas)}</td><td class="${t.grupo.startsWith('Liga menos')?'hl':''}">${fmt(t.quedas_por_100_pedidos,1)}</td></tr>`).join('')+'</tbody>';
+  const B=D.tree.bairros;const W2=440,rh2=22,m2={l:150,r:40,t:6,b:24},H2=m2.t+m2.b+rh2*B.length;const s2=el('svg',{viewBox:`0 0 ${W2} ${H2}`},$('#trbairro'));
+  const lx=v=>{const a=Math.log(0.1),b=Math.log(4);return m2.l+(Math.log(v)-a)/(b-a)*(W2-m2.l-m2.r)};
+  [0.1,0.25,0.5,1,2,4].forEach(v=>{el('line',{x1:lx(v),x2:lx(v),y1:m2.t,y2:H2-m2.b,stroke:v===1?'var(--fg)':'var(--grid)','stroke-dasharray':v===1?'3 3':''},s2);el('text',{x:lx(v),y:H2-6,'text-anchor':'middle'},s2).textContent=String(v).replace('.',',')+'×'});
+  B.forEach((b,i)=>{const y0=m2.t+i*rh2+4;const lo=b.razao<1;
+    el('text',{x:m2.l-6,y:y0+11,'text-anchor':'end',style:'fill:var(--fg2);font-size:11px'},s2).textContent=b.bairro;
+    const r=el('rect',{x:Math.min(lx(1),lx(b.razao)),y:y0,width:Math.abs(lx(b.razao)-lx(1)),height:14,rx:2,fill:lo?'var(--s-em)':'var(--s-mu)'},s2);
+    r.addEventListener('mousemove',e=>showTip(e,`${b.bairro}<br>${fmt(b.pedidos)} pedidos, ~${fmt(b.esperado)} esperados (${fmt(b.razao,2)}×)<br>${fmt(b.quedas)} quedas · ${fmt(b.q100,1)} por 100 pedidos`));r.addEventListener('mouseleave',hideTip)});
+})();
+</script>
+<site-rodape largura="1080" margem="0"></site-rodape>
+</body></html>

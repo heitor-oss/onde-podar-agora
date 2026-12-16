@@ -21,6 +21,9 @@ Escrito para este pacote.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comum import *   # caminhos das pastas e arquivos; passa a trabalhar na pasta trabalho/
+from _contagem import CONTAGEM
+CONT = (['enderecos_poda_aberta_comlurb', 'enderecos_travados_light', 'enderecos_risco_queda_remocao_12m', 'enderecos_queda_12m'] if 'enderecos' in CONTAGEM
+        else ['poda_aberta_comlurb', 'pedidos_travados_light', 'risco_queda_remocao_12m', 'quedas_12m'])
 
 import json, heapq, pickle
 import numpy as np, pandas as pd
@@ -79,8 +82,7 @@ for pos, (aid, a) in enumerate(A.iterrows(), 1):
     m = df[df.area == aid].sort_values('s', ascending=False); c = m.iloc[0]
     linhas.append(dict(posicao=pos, area_150m=int(aid), cep_de_maior_nota=c.cep_fmt, logradouro_ref=c.rua, bairro=c.bairro,
                        zona=c.zona, n_ceps=int(a.n), prioridade_soma_das_notas=round(a.soma, 1), maior_nota=round(a.maior, 1),
-                       acao_sugerida=acao(a.com, a.light), poda_aberta_comlurb=int(a.com), pedidos_travados_light=int(a.light),
-                       risco_queda_remocao_12m=int(a.risco), quedas_12m=int(a.queda), ceps=' '.join(m.cep_fmt),
+                       acao_sugerida=acao(a.com, a.light), **dict(zip(CONT, [int(a.com), int(a.light), int(a.risco), int(a.queda)])), ceps=' '.join(m.cep_fmt),
                        lat=round(m.lat.mean(), 6), lon=round(m.lon.mean(), 6)))
 pd.DataFrame(linhas).to_csv(os.path.join(SAIDAS, 'ranking_areas_150m.csv'), index=False, encoding='utf-8-sig')
 f = os.path.join(SAIDAS, 'ranking_ceps_poda.csv')

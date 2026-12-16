@@ -9,7 +9,7 @@ O que faz:
 Lê:
     cityday.pkl, clima.pkl
 Grava:
-    cityday2.pkl
+    cityday2.pkl, alerta.json
 Usado em:
     Prontidão (F) e página de picos.
 Script original da análise: w2.py
@@ -46,3 +46,12 @@ d.to_pickle('cityday2.pkl')
 # precision at top days
 o=pd.Series(p,d.index[~tr]); st=d.storm[~tr]
 for k in [10,20,30,60]: top=o.nlargest(k).index; print('top',k,'days -> storms',st[top].sum(),'of',st.sum())
+# Resumo da regra de alerta para a página "Picos de chamados" (bloco "alerta")
+import json
+al=d.vento|d.chuva
+ev=pd.read_pickle('ev.pkl'); em=ev[ev.tipo=='Emergencial']
+json.dump(dict(dias=round(float(al.mean()),3), quedas=round(float(d.loc[al,'quedas'].sum()/d.quedas.sum()),3),
+               picos=round(float(em.d.map(lambda x: bool(al.get(pd.Timestamp(x), False))).mean()),3),
+               p_storm_alerta=round(float(d[al].storm.mean()),3), p_storm_sem=round(float(d[~al].storm.mean()),4),
+               storm_com_alerta=round(float((S.vento|S.chuva).mean()),3),
+               auc_city=round(float(roc_auc_score(d.storm[~tr],p)),3)), open('alerta.json','w'))

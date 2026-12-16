@@ -1,6 +1,6 @@
 # Onde podar agora — Rio de Janeiro
 
-Onde a poda de árvores é mais urgente no Rio, por que, e o que pode acontecer se não podar. Feito a partir dos chamados abertos da Central 1746 (set/2022 a set/2026).
+Onde a poda de árvores é mais urgente no Rio, por que, e o que pode acontecer se não podar. Feito a partir dos chamados abertos da Central 1746, desde set/2022, e atualizado todo dia.
 
 Análise exploratória do projeto de extensão *Ciência de Dados para Cidades Inteligentes* (UFRJ). Não é um dado oficial da Prefeitura, da COMLURB nem da Light.
 
@@ -41,6 +41,12 @@ python rodar_tudo.py
 
 Em 12 a 25 minutos, o site e as planilhas aparecem em `codigo/saidas/`. O **[guia do código](codigo/README.md)** explica passo a passo como rodar, como os dados foram limpos e filtrados, onde está cada modelo e o que tem em cada arquivo. A lista de todas as etapas está em **[codigo/ETAPAS.md](codigo/ETAPAS.md)**.
 
+## Atualização diária
+
+O site se atualiza sozinho todo dia de manhã. O GitHub baixa os chamados novos do 1746 na base pública da Prefeitura, refaz as notas e as análises e publica as três abas. A fonte chega com uns 2 dias de atraso. Até que dia vão os dados aparece no rodapé de cada página e em [`dados/atualizacao.json`](dados/atualizacao.json).
+
+Desde dez/2026, a nota conta cada endereço uma vez e deixa de fora os registros da Ouvidoria, como recomendou o relatório de qualidade dos dados. Como funciona e como configurar: [`codigo/atualizacao/README.md`](codigo/atualizacao/README.md).
+
 ## O que o site mostra
 
 O site tem três páginas, com abas no topo para trocar entre elas: **Onde podar agora** (abaixo), o **Painel 1746** e **Picos de chamados** (veja [Outras análises](#outras-análises)).
@@ -52,7 +58,7 @@ O site tem três páginas, com abas no topo para trocar entre elas: **Onde podar
 - **O que pode acontecer se não podar:** árvore caída, árvore na fiação e fila crescendo, com números do 1746; quantos lugares de cada faixa de nota tiveram esses problemas no ano seguinte; e a comparação entre lugares atendidos e não atendidos a tempo.
 - **Como usar a lista:** passos para a equipe.
 - **Mapa de risco:** a cidade em quadrados de cerca de 1 km, com quatro camadas (quedas no verão, risco recente, conflito com a rede e prioridade de poda).
-- **Todos os lugares:** 9.848 CEPs (ou 5.384 áreas), com filtros por zona, tipo de ação e busca, ordenados pela urgência na cidade ou pela posição dentro de cada zona.
+- **Todos os lugares:** cerca de 10 mil CEPs (ou 5 mil áreas), com filtros por zona, tipo de ação e busca, ordenados pela urgência na cidade ou pela posição dentro de cada zona.
 - **Apêndice para quem quer entender a nota:** pesos ajustáveis, validação, teste dos pesos em 8 períodos, como as áreas de 150 m são formadas, ideias descartadas e todos os limites.
 
 ## Como a nota é feita
@@ -61,15 +67,15 @@ Cada CEP recebe uma nota de 0 a 100, soma de cinco sinais, cada um de 0 a 1 mult
 
 | Sinal | Peso sugerido | Parte cheia com |
 |---|---|---|
-| Risco recente: chamados de avaliação de risco, remoção e árvore caída em 12 meses (queda conta em dobro) | 25 | 12 chamados |
-| Poda aberta com a COMLURB (Aberto ou Em Andamento, até 2 anos) | 15 | 8 pedidos |
-| Travado na Light (status Pendente) | 40 | 12 pedidos |
+| Risco recente: endereços com avaliação de risco, remoção ou árvore caída em 12 meses (queda conta em dobro) | 25 | 12 endereços |
+| Poda aberta com a COMLURB (Aberto ou Em Andamento, até 2 anos) | 15 | 8 endereços |
+| Travado na Light (status Pendente) | 40 | 12 endereços |
 | Previsão de novo pedido travado na Light em 12 meses (modelo de gradient boosting por trecho de rua) | 10 | 55% de chance |
 | Tempo de espera do pedido de poda mais antigo | 10 | 1 ano |
 
 Os pesos foram escolhidos com os dados: testamos combinações com o que se sabia em julho de 2024 e ficamos com a que mais acertou o ano seguinte.
 
-Nos sinais de contagem, cada pedido a mais vale um pouco menos que o anterior: parte = log(1 + n) / log(1 + teto).
+Nos sinais de contagem, cada endereço conta uma vez, mesmo com vários chamados, e só entram pedidos de serviço: os registros da Ouvidoria (reclamação, crítica, informação, elogio, sugestão) ficam de fora. Cada endereço a mais vale um pouco menos que o anterior: parte = log(1 + n) / log(1 + teto). Essa contagem vem do relatório de qualidade dos dados (dez/2026); a primeira versão contava chamados.
 
 ## Validação
 
@@ -77,28 +83,28 @@ Nota recalculada só com o que se sabia em jan/2025 e em jul/2025 (inclusive qua
 
 | No ano seguinte, o CEP teve… | Pesos atuais | Pesos anteriores | CEP qualquer |
 |---|---|---|---|
-| árvore caída | 34% | 31% | 12% |
-| chamado de risco, remoção ou queda | 92% | 91% | 46% |
-| novo pedido travado na Light | 65% | 62% | 19% |
-| 2 ou mais pedidos de poda | 97% | 96% | 49% |
+| árvore caída | 34% | 33% | 12% |
+| chamado de risco, remoção ou queda | 90% | 91% | 46% |
+| novo pedido travado na Light | 63% | 62% | 19% |
+| 2 ou mais pedidos de poda | 97% | 97% | 49% |
 
-O que cada faixa de nota significa (mesmos testes):
+O que cada faixa de nota significa (8 datas de corte de 2024 e 2025; CEPs: média por data):
 
 | Nota | CEPs | árvore caída | novo pedido travado na Light |
 |---|---|---|---|
-| 80–100 | 44 | 47% | 71% |
-| 60–79 | 312 | 28% | 59% |
-| 40–59 | 1.055 | 22% | 41% |
-| 20–39 | 2.686 | 14% | 23% |
-| 0–19 | 5.045 | 8% | 9% |
+| 80–100 | 22 | 55% | 82% |
+| 60–79 | 251 | 34% | 67% |
+| 40–59 | 944 | 22% | 50% |
+| 20–39 | 2.550 | 15% | 29% |
+| 0–19 | 5.203 | 9% | 11% |
 
-Os pesos foram conferidos em 8 datas de corte (jan/2024 a set/2025, modelo de previsão retreinado sem ver o futuro em cada uma). Acerto médio = média do acerto em árvore caída, risco/queda e novo pedido travado na Light, nos 200, 500 e 1.000 CEPs do topo. Em todos os períodos os pesos atuais acertaram mais que os anteriores (0,7 a 2,5 pontos) e ficaram entre os 7% melhores de 3.000 combinações sorteadas. A melhor combinação nos 8 períodos juntos seria 25/10/50/10/5 (risco/poda aberta/Light/previsão/espera), 0,5 ponto acima em média, com todo o ganho em prever pedidos novos travados na Light; mantivemos 25/15/40/10/10 para dar mais peso a quem já espera poda da COMLURB, o que a medida de acerto não conta.
+Os pesos foram conferidos em 8 datas de corte (jan/2024 a set/2025, modelo de previsão retreinado sem ver o futuro em cada uma). Acerto médio = média do acerto em árvore caída, risco/queda e novo pedido travado na Light, nos 200, 500 e 1.000 CEPs do topo. Em todos os períodos os pesos atuais acertaram mais que os anteriores (0,8 a 2,6 pontos) e ficaram entre os 8% melhores de 3.000 combinações sorteadas. A melhor combinação nos 8 períodos juntos seria 30/5/45/15/5 (risco/poda aberta/Light/previsão/espera), 0,7 ponto acima em média; mantivemos 25/15/40/10/10 para dar mais peso a quem já espera poda da COMLURB, o que a medida de acerto não conta.
 
-"Se não podar" por lugar: chance estimada por uma curva logística da nota (pesos sugeridos) ajustada às 8 datas de corte; mostrada como "x em cada 10 lugares com nota parecida". Comparação atendido × não atendido (cortes jul/2024 a abr/2025, CEPs com 2+ pedidos abertos): onde a maior parte foi atendida em até 3 meses, houve menos árvores caídas nos 9 meses seguintes em todas as faixas de nota (nota 60+: 22% contra 27%). É um indício, não uma prova.
+"Se não podar" por lugar: chance estimada por uma curva logística da nota (pesos sugeridos) ajustada às 8 datas de corte; mostrada como "x em cada 10 lugares com nota parecida". Comparação atendido × não atendido (cortes jul/2024 a abr/2025, CEPs com 2+ pedidos abertos): onde a maior parte foi atendida em até 3 meses, houve menos árvores caídas nos 9 meses seguintes em todas as faixas de nota (nota 60+: 24% contra 28%). É um indício, não uma prova.
 
 ## Por CEP ou por área de 150 m?
 
-As áreas juntam CEPs vizinhos com o mesmo método das frentes de desligamento: o CEP cujo entorno de 150 m soma mais nota vira o centro de uma área, os CEPs desse entorno entram nela, saem da disputa, e o processo se repete. Hoje são 5.384 áreas: 3.223 com um só CEP e 2.161 com 2 a 9 CEPs. A prioridade da área é a soma das notas dos seus CEPs.
+As áreas juntam CEPs vizinhos com o mesmo método das frentes de desligamento: o CEP cujo entorno de 150 m soma mais nota vira o centro de uma área, os CEPs desse entorno entram nela, saem da disputa, e o processo se repete. A prioridade da área é a soma das notas dos seus CEPs.
 
 Teste com as áreas e notas refeitas em jan/2025 e jul/2025 (média dos dois), contando o que aconteceu nos 12 meses seguintes:
 
@@ -123,7 +129,7 @@ Testado e descartado (não melhorou o acerto): vizinhança de 150–300 m, queda
 
 ### [Picos de chamados por CEP](https://heitor-oss.github.io/onde-podar-agora/picos-de-chamados.html)
 
-Oito perguntas sobre quando e onde as árvores da cidade viram emergência, respondidas com os 169.816 chamados de manejo arbóreo do 1746 (set/2022 a set/2026) e dados de chuva e vento. Cada seção da página começa pela resposta e traz gráficos com uma linha dizendo como lê-los. Algumas respostas:
+Oito perguntas sobre quando e onde as árvores da cidade viram emergência, respondidas com os chamados de manejo arbóreo do 1746 (desde set/2022, atualizados todo dia) e dados de chuva e vento. Cada seção da página começa pela resposta e traz gráficos com uma linha dizendo como lê-los. Algumas respostas:
 
 - **Um pedido de poda é um alerta de curto prazo.** Quando um pedido vira queda, vira rápido: das árvores que caíram a até 30 m de um pedido feito no mês anterior, metade caiu em até 7 dias. Nos 3 primeiros dias depois do pedido, o risco de queda no local é 6 vezes o normal; depois de 2 a 3 meses, volta ao normal.
 - **O dia do pico é difícil de prever pelos chamados.** Em 55% dos picos emergenciais, o CEP não teve nenhum chamado nas 4 semanas anteriores. O que mais ajuda a prever o dia é o tempo: chuva e vento.
@@ -159,6 +165,6 @@ O código dessas análises está nos grupos B a G de [`codigo/`](codigo/); veja 
 
 ## Fonte
 
-- **Onde podar agora:** chamados de manejo arbóreo da Central 1746, set/2022 a set/2026, publicados no Data.Rio (base de dados abertos da Prefeitura do Rio). Dados até 20/09/2026. Pedidos agregados por CEP; nenhum dado pessoal é exibido.
-- **Picos de chamados:** os 169.816 chamados de manejo arbóreo do 1746 (set/2022 a set/2026, Data.Rio); chuva e vento do Open-Meteo; pluviômetros do Alerta Rio e WebSirene (Data.Rio, até dez/2024); cobertura de árvores por setor censitário (ESA WorldCover e Censo 2022).
-- **Painel 1746:** chamados de poda do 1746 (Data.Rio) de jan/2021 a dez/2025, sem duplicados, agregados por bairro e mês; chuva dos pluviômetros do Alerta Rio.
+- **Onde podar agora:** chamados de manejo arbóreo da Central 1746 desde set/2022, da base pública da Prefeitura no BigQuery (data.rio), atualizados todo dia; até que dia vão os dados está em `dados/atualizacao.json`. Pedidos agregados por CEP; nenhum dado pessoal é exibido.
+- **Picos de chamados:** os chamados de manejo arbóreo do 1746 desde set/2022 (data.rio, atualizados todo dia); chuva e vento do Open-Meteo; pluviômetros do Alerta Rio e WebSirene (Data.Rio, até dez/2024); cobertura de árvores por setor censitário (ESA WorldCover e Censo 2022).
+- **Painel 1746:** chamados de poda do 1746 (data.rio) desde jan/2021, atualizados todo dia, sem duplicados, agregados por bairro e mês; chuva dos pluviômetros do Alerta Rio (até dez/2024).

@@ -22,7 +22,7 @@ exec(open(etapa('a6.py')).read().split("res={}")[0])
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler, FunctionTransformer
-w=pd.read_pickle('clima.pkl').reindex(pd.date_range('2022-08-01',periods=1512))
+w=pd.read_pickle('clima.pkl').reindex(pd.date_range('2022-08-01',DATA_FIM))
 off=(days[0]-pd.Timestamp('2022-08-01')).days
 W={c:w[c].values for c in w.columns}
 def wfeat(X,di):

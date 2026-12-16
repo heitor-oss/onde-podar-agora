@@ -4,13 +4,13 @@ Aqui está **todo o código usado na análise de poda e rede elétrica** com os 
 
 Este guia foi escrito para os colegas do projeto. Não é preciso saber tudo de Python para acompanhar: cada parte explica o que faz e por quê.
 
-**Atalhos:** [como rodar](#como-rodar-passo-a-passo) · [o caminho dos dados](#o-caminho-dos-dados) · [como ler uma etapa](#como-ler-uma-etapa) · [filtros e definições](#como-os-dados-foram-limpos-e-filtrados) · [modelos](#os-modelos-de-aprendizado-de-máquina) · [arquivos intermediários](#o-que-tem-em-cada-arquivo-intermediário) · [perguntas frequentes](#perguntas-frequentes) · [todas as etapas](ETAPAS.md)
+**Atalhos:** [como rodar](#como-rodar-passo-a-passo) · [atualização diária](atualizacao/README.md) · [o caminho dos dados](#o-caminho-dos-dados) · [como ler uma etapa](#como-ler-uma-etapa) · [filtros e definições](#como-os-dados-foram-limpos-e-filtrados) · [modelos](#os-modelos-de-aprendizado-de-máquina) · [arquivos intermediários](#o-que-tem-em-cada-arquivo-intermediário) · [perguntas frequentes](#perguntas-frequentes) · [todas as etapas](ETAPAS.md)
 
 ---
 
 ## A ideia em uma frase
 
-O código é uma **sequência de 71 etapas**, cada uma num arquivo Python. Elas rodam em ordem: cada etapa lê o que as anteriores gravaram, faz uma coisa e grava o resultado para as próximas. O nome do arquivo diz o grupo e a ordem: `H03_modelo1_treino_avaliacao.py` é a 3ª etapa do grupo H.
+O código é uma **sequência de 74 etapas**, cada uma num arquivo Python. Elas rodam em ordem: cada etapa lê o que as anteriores gravaram, faz uma coisa e grava o resultado para as próximas. O nome do arquivo diz o grupo e a ordem: `H03_modelo1_treino_avaliacao.py` é a 3ª etapa do grupo H.
 
 | Grupo | O que responde | Etapas mais importantes |
 |---|---|---|
@@ -24,6 +24,8 @@ O código é uma **sequência de 71 etapas**, cada uma num arquivo Python. Elas 
 | **H** | Árvores na fiação: dá para prever onde vai surgir o próximo pedido? | H01, H02, H03, H05 |
 | **I** | Dá para ter menos desligamentos de energia agrupando a poda? | I03, I06 |
 | **J** | Onde podar primeiro, e por quê? (o site) | J02, J03, J09, J12, J14, J18, J19 |
+| **K** | Como estão os dados? (qualidade e duplicados) | K01 |
+| **P** | Montar as páginas Picos de chamados e Painel 1746 | P01, P02 |
 
 A lista completa, com o que cada etapa lê e grava, está em **[ETAPAS.md](ETAPAS.md)**.
 
@@ -54,6 +56,8 @@ flowchart LR
 
 Tudo o que é intermediário vai para a pasta `trabalho/`. O que é para usar (planilhas e o site) vai para `saidas/`.
 
+No GitHub, esse caminho roda sozinho todo dia: a pasta [`atualizacao/`](atualizacao/README.md) baixa os chamados novos da base pública da Prefeitura, monta os arquivos de `dados_entrada/` no mesmo formato e chama `rodar_tudo.py --site`.
+
 ---
 
 ## Como rodar, passo a passo
@@ -73,7 +77,7 @@ pip install -r requirements.txt
 
 | Arquivo | O que é |
 |---|---|
-| `chamados_completo_com_cep_parte1de4.csv` … `parte4de4.csv` | os chamados de manejo arbóreo do 1746 (set/2022 a set/2026), já com CEP, setor censitário e coordenada |
+| `chamados_completo_com_cep_parte1de4.csv` … `parte4de4.csv` | os chamados de manejo arbóreo do 1746 (desde set/2022), já com CEP, setor censitário e coordenada |
 | `dados_finais_setor_v3_subtipos1a9.csv` | os setores censitários: bairro, região administrativa, população, área, cobertura de árvores e área construída |
 
 **6. Rode:**
@@ -93,7 +97,12 @@ Para rodar só uma parte, depois de ter rodado tudo uma vez:
 python rodar_tudo.py J            # só o grupo J (ranking e site)
 python rodar_tudo.py H02 H03      # só essas duas etapas
 python rodar_tudo.py --a-partir H01
+python rodar_tudo.py --site      # só o que as páginas usam (pula K01)
 ```
+
+Duas variáveis mudam o que é rodado:
+- `PODA_DATA_FIM` — último dia dos dados (padrão `2026-09-20`, o da análise original). A atualização diária põe aqui o último dia com chamados.
+- `PODA_CONTAGEM` — como a nota conta os chamados: `enderecos_servico` (padrão: cada endereço uma vez, sem Ouvidoria) ou `chamados` (a contagem da primeira versão, que reproduz o site de set/2026).
 
 ---
 

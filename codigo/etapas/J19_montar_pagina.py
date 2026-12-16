@@ -37,7 +37,9 @@ comparacao = dict(
     mesmo=dict(ceps=med(m, 'ceps'), areas=med(m, 'areas'), area_q=med(m, 'areas_quedas'), area_l=med(m, 'areas_light'),
                cep_q=med(m, 'ceps_quedas'), cep_l=med(m, 'ceps_light')))
 print('por área × por CEP:', comparacao)
-pagina = (modelo.replace('__DATA__', dados).replace('__CELLS__', celulas)
+MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+fim = DATA_FIM.split('-')
+pagina = (modelo.replace('__FIM_MES__', f'{MESES[int(fim[1]) - 1]}/{fim[0]}').replace('__DATA__', dados).replace('__CELLS__', celulas)
           .replace('__AREABT__', json.dumps(comparacao, ensure_ascii=False)))
 
 # Versão para publicar como artefato (sem <html>/<head>, o publicador acrescenta)

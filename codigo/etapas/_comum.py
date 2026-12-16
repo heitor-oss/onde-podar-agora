@@ -11,6 +11,10 @@ ENTRADA = os.environ.get('PODA_ENTRADA', os.path.join(RAIZ, 'dados_entrada'))  #
 TRABALHO = os.environ.get('PODA_TRABALHO', os.path.join(RAIZ, 'trabalho'))     # intermediários (.pkl, .json, .npz)
 SAIDAS = os.path.join(RAIZ, 'saidas')                                           # planilhas e páginas finais
 
+# Último dia com chamados na base (a atualização diária define PODA_DATA_FIM). As contas "de hoje"
+# usam o dia seguinte a ele como data de referência.
+DATA_FIM = os.environ.get('PODA_DATA_FIM', '2026-09-20')
+
 SETOR = os.path.join(ENTRADA, 'dados_finais_setor_v3_subtipos1a9.csv')   # setores censitários (árvores, construção, bairro, RA)
 CLIMA_OPENMETEO = os.path.join(ENTRADA, 'clima_diario_rio_openmeteo.csv') # clima diário da cidade
 CLIMA_ESTACOES_ZIP = os.path.join(ENTRADA, 'clima_estacoes_rio.zip')      # pluviômetros (Data.Rio / BigQuery)
@@ -92,5 +96,5 @@ for _p in (TRABALHO, SAIDAS):
     os.makedirs(_p, exist_ok=True)
 os.chdir(TRABALHO)
 
-__all__ = ['os', 'RAIZ', 'ETAPAS', 'ENTRADA', 'TRABALHO', 'SAIDAS', 'SETOR', 'CLIMA_OPENMETEO',
+__all__ = ['os', 'DATA_FIM', 'RAIZ', 'ETAPAS', 'ENTRADA', 'TRABALHO', 'SAIDAS', 'SETOR', 'CLIMA_OPENMETEO',
            'CLIMA_ESTACOES_ZIP', 'ORIGEM', 'etapa']

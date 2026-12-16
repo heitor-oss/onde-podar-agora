@@ -1,0 +1,6 @@
+# Versões usadas para validar a atualização diária (as mesmas que reproduzem o site publicado)
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+scipy==1.18.1
+google-cloud-bigquery[pandas]==3.47.2

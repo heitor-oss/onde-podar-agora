@@ -6,6 +6,8 @@ Uso:
     python rodar_tudo.py J               # só as etapas do grupo J
     python rodar_tudo.py A01 A02 H03     # etapas específicas
     python rodar_tudo.py --a-partir H01  # da etapa H01 em diante
+    python rodar_tudo.py --site          # tudo o que as páginas do site usam (atualização diária)
+    python rodar_tudo.py --site --a-partir G01   # idem, da etapa G01 em diante
 """
 import os, sys, subprocess, time
 
@@ -78,15 +80,25 @@ ORDEM = [
     "J16_mapa_de_risco",
     "J17_numeros_da_pagina",
     "J18_areas_150m",
-    "J19_montar_pagina"
+    "J19_montar_pagina",
+    "K01_qualidade_e_duplicados",
+    "P01_pagina_picos",
+    "P02_pagina_painel"
 ]
+
+# Etapas que a atualização diária do site pula: só a análise de qualidade, que não entra nas páginas
+FORA_DO_SITE = ["K01_qualidade_e_duplicados"]
 
 def main(args):
     sel = ORDEM
+    site = '--site' in args
+    args = [a for a in args if a != '--site']
     if args and args[0] == '--a-partir':
         sel = ORDEM[[e[:3] for e in ORDEM].index(args[1]):]
     elif args:
         sel = [e for e in ORDEM if any(e.startswith(a) for a in args)]
+    if site:
+        sel = [e for e in sel if e not in FORA_DO_SITE]
     raiz = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(raiz, 'logs'), exist_ok=True)
     for e in sel:
@@ -96,6 +108,7 @@ def main(args):
             r = subprocess.run([sys.executable, os.path.join(raiz, 'etapas', e + '.py')], stdout=log, stderr=subprocess.STDOUT)
         print(f'{time.time() - t0:.0f} s' + ('' if r.returncode == 0 else f'  ERRO (veja logs/{e}.txt)'))
         if r.returncode != 0:
+            print(''.join(open(os.path.join(raiz, 'logs', e + '.txt'), encoding='utf-8', errors='replace').readlines()[-30:]))
             sys.exit(r.returncode)
 
 if __name__ == '__main__':

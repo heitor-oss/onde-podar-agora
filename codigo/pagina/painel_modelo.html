@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel 1746 · Poda no Rio</title>
+<meta name="description" content="Chamados de poda feitos à Central 1746, por bairro e por mês, ao lado da chuva medida pelos pluviômetros do Alerta Rio.">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: faixa de filtros no topo, números-resumo, série mensal larga, mapa + zonas, chuva + rankings. */
+:root{
+  --bg:#f6f7f4; --surface:#fdfdfb; --ink:#141a16; --ink-2:#4d5550; --muted:#838a85;
+  --line:#e2e5df; --axis:#c4c9c2; --accent:#1d6b45; --accent-ink:#ffffff; --accent-wash:#e3efe7;
+  --warn-bg:#fff4d6; --warn-ink:#6b4d00; --warn-line:#f0d58a;
+  --z-norte:#2a78d6; --z-oeste:#eb6834; --z-sul:#1baf7a; --z-centro:#eda100;
+  --rain:#4a3aa7;
+  --ramp-lo:#e4efe7; --ramp-hi:#0f5132; --ramp-mid:#8fc4a4; --rain-lo:#e9e6f7; --rain-hi:#3b2d8f; --off:#eceee9;
+  --shadow:0 1px 2px rgba(20,26,22,.06),0 0 0 1px rgba(20,26,22,.07);
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1311; --surface:#171c19; --ink:#f1f4f1; --ink-2:#c1c8c2; --muted:#8a918c;
+  --line:#2a302c; --axis:#3a413c; --accent:#5cc28a; --accent-ink:#0b1a11; --accent-wash:#1d3326;
+  --warn-bg:#2f2610; --warn-ink:#f3d58c; --warn-line:#5a4816;
+  --z-norte:#3987e5; --z-oeste:#d95926; --z-sul:#199e70; --z-centro:#c98500;
+  --rain:#9085e9;
+  --ramp-lo:#1f3327; --ramp-hi:#86dba9; --ramp-mid:#3f7a58; --rain-lo:#24203b; --rain-hi:#b6acf6; --off:#222724;
+  --shadow:0 0 0 1px rgba(255,255,255,.08); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1311; --surface:#171c19; --ink:#f1f4f1; --ink-2:#c1c8c2; --muted:#8a918c;
+  --line:#2a302c; --axis:#3a413c; --accent:#5cc28a; --accent-ink:#0b1a11; --accent-wash:#1d3326;
+  --warn-bg:#2f2610; --warn-ink:#f3d58c; --warn-line:#5a4816;
+  --z-norte:#3987e5; --z-oeste:#d95926; --z-sul:#199e70; --z-centro:#c98500;
+  --rain:#9085e9;
+  --ramp-lo:#1f3327; --ramp-hi:#86dba9; --ramp-mid:#3f7a58; --rain-lo:#24203b; --rain-hi:#b6acf6; --off:#222724;
+  --shadow:0 0 0 1px rgba(255,255,255,.08); color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:.005em}
+h1{font-size:clamp(26px,4vw,36px);font-weight:700;line-height:1.05}
+h2{font-size:19px;font-weight:600}
+.sub{color:var(--ink-2);margin:4px 0 0;max-width:70ch}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.09em;font-size:12px;color:var(--accent);font-weight:600}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-ink)}
+.banner.real{background:var(--accent-wash);border-color:transparent;color:var(--ink)}
+.banner strong{font-weight:600}
+.banner .msg{min-width:0;flex:1 1 320px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--axis);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:hover{filter:brightness(1.05)}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible,.hit:focus-visible,tr.click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.filters{background:var(--bg);padding-block:8px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;border-bottom:1px solid var(--line)}
+.fgroup{display:flex;flex-direction:column;gap:4px;min-width:0}
+.flabel{font-family:var(--f-display);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);max-width:100%}
+.chip{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--axis);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.chip.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{background:var(--surface);box-shadow:var(--shadow);border-radius:12px;padding:12px 14px;min-width:0}
+.kpi .v{font-family:var(--f-display);font-size:30px;font-weight:700;line-height:1.1;margin-top:2px;overflow-wrap:anywhere}
+.kpi .k{color:var(--ink-2);font-size:13px}
+.kpi .d{color:var(--muted);font-size:13px}
+.kpi .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.frase{font-family:var(--f-display);font-size:20px;line-height:1.35;margin:2px 0 0;max-width:62ch}
+.frase b{color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.card{background:var(--surface);box-shadow:var(--shadow);border-radius:12px;padding:14px 16px 12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card.wide{grid-column:1/-1}
+.card header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.card .note{color:var(--muted);font-size:13px;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--f-body);fill:var(--muted);font-size:12px}
+svg .val{fill:var(--ink);font-weight:600}
+svg .lbl{fill:var(--ink-2)}
+.hit{cursor:pointer}
+.hit:hover .mk,.hit:focus .mk{filter:brightness(1.12)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--accent-wash)}
+.zdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.cellbar{position:relative;display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}
+.cellbar b{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--accent)}
+.muted{color:var(--muted)}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--surface);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18),0 0 0 1px var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:260px;display:none}
+#tip .t{font-weight:600;margin-bottom:4px}
+#tip .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#tip .r span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+#tip .r b{font-variant-numeric:tabular-nums}
+#tip .ln{width:12px;height:3px;border-radius:2px;display:inline-block}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;border:0;background:var(--surface);color:var(--ink-2);padding:4px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ramp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.ramp i{display:inline-block;width:120px;height:8px;border-radius:4px}
+.help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;color:var(--ink-2);font-size:14px}
+.help h3{font-size:15px;color:var(--ink);margin-bottom:2px}
+.help p{margin:0}
+.drop{outline:2px dashed var(--accent);outline-offset:4px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+#boxDesfecho[hidden]{display:none!important}
+@media (min-width:901px){.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}}
+@media (max-width:560px){.hz{display:none}}
+@media (max-width:900px){.kpis.k3{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.help{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.chart svg{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<site-barra atual="painel" largura="1240" margem="16"></site-barra>
+<script src="barra.js"></script>
+<div class="wrap" id="app">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Ciência de Dados para Cidades Inteligentes · UFRJ</div>
+      <h1>Poda de árvores no Rio</h1>
+      <p class="sub">Chamados de poda feitos à Central 1746, por bairro e por mês, ao lado da chuva medida pelos pluviômetros do Alerta Rio. Clique nas zonas, nos bairros do mapa e nas linhas das tabelas para filtrar.</p>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <div class="msg" id="bannerMsg"><strong>Dados de exemplo.</strong> Os números abaixo são simulados só para mostrar o formato do painel. Para ver os dados reais, rode a célula de exportação no Colab e carregue aqui o arquivo <code>painel_poda.json</code>.</div>
+    <div class="row">
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button class="btn primary" id="btnFile" type="button">Carregar arquivo do Colab</button>
+      <button class="btn" id="btnSample" type="button" hidden>Voltar ao exemplo</button>
+    </div>
+  </div>
+
+  <div class="filters" id="filters">
+    <div class="fgroup">
+      <span class="flabel">Período</span>
+      <div class="row">
+        <select id="mesA" aria-label="Mês inicial"></select>
+        <span class="muted">até</span>
+        <select id="mesB" aria-label="Mês final"></select>
+        <div class="seg" id="presets" role="group" aria-label="Atalhos de período">
+          <button type="button" data-p="all">Tudo</button>
+          <button type="button" data-p="12">Últimos 12 meses</button>
+          <button type="button" data-p="ano">Último ano cheio</button>
+        </div>
+      </div>
+    </div>
+    <div class="fgroup" id="subBox" hidden>
+      <span class="flabel">Tipo de chamado</span>
+      <select id="subtipo" aria-label="Subtipo do chamado"></select>
+    </div>
+    <div class="fgroup">
+      <span class="flabel">Zona</span>
+      <div class="row" id="zonas"></div>
+    </div>
+    <div class="fgroup">
+      <span class="flabel">Região administrativa</span>
+      <select id="regiao" aria-label="Região administrativa"></select>
+    </div>
+    <div class="fgroup">
+      <span class="flabel">Chuva no mês</span>
+      <div class="row" id="chuvas"></div>
+    </div>
+    <div class="fgroup" id="medidaBox">
+      <span class="flabel">Medida</span>
+      <div class="seg" id="medida" role="group" aria-label="Medida">
+        <button type="button" data-k="total">Total de chamados</button>
+        <button type="button" data-k="km2">Chamados por km²</button>
+        <button type="button" data-k="hab" id="medHab" hidden>Por 10 mil habitantes</button>
+      </div>
+    </div>
+    <div class="fgroup" id="bairroBox" hidden>
+      <span class="flabel">Bairro</span>
+      <div class="row"><button class="chip sel" id="bairroChip" type="button"></button></div>
+    </div>
+    <button class="btn" id="limpar" type="button">Limpar filtros</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Resumo"></section>
+
+  <div class="grid">
+    <section class="card wide">
+      <header>
+        <h2>Chamados por mês</h2>
+        <div class="legend" id="legSerie"></div>
+      </header>
+      <div class="chart" id="cSerie"></div>
+      <header><h2 style="font-size:16px">Chuva média no mês (mm)</h2><p class="note">média dos bairros filtrados, pelo pluviômetro mais próximo de cada bairro</p></header>
+      <div class="chart" id="cChuva"></div>
+      <p class="note" id="notaChuva" hidden></p>
+    </section>
+
+    <section class="card">
+      <header>
+        <h2>Mapa por bairro</h2>
+        <div class="seg" id="mapMode" role="group" aria-label="Cor do mapa">
+          <button type="button" data-m="chamados" aria-pressed="true">Chamados</button>
+          <button type="button" data-m="chuva">Chuva</button>
+        </div>
+      </header>
+      <div class="chart" id="cMapa"></div>
+      <div class="ramp" id="mapRamp"></div>
+      <p class="note" id="mapNote"></p>
+    </section>
+
+    <section class="card">
+      <header><h2 id="tZona">Chamados por zona</h2></header>
+      <div class="chart" id="cZona"></div>
+      <p class="note">Clique numa zona para ver só ela. Clique de novo para voltar a todas.</p>
+      <header style="margin-top:8px"><h2>Choveu mais, teve mais chamado?</h2></header>
+      <div class="chart" id="cFaixa"></div>
+      <p class="note">Média de chamados por bairro em cada mês, separando os meses pela chuva que caiu no bairro. É uma comparação simples: não prova que a chuva causa o chamado.</p>
+    </section>
+
+    <section class="card">
+      <header><h2 id="tBairrosT">Bairros com mais chamados</h2><span class="note" id="nBairros"></span></header>
+      <div class="tablewrap"><table id="tBairros"></table></div>
+    </section>
+
+    <section class="card">
+      <header><h2>Ruas com mais chamados</h2><span class="note" id="nRuas"></span></header>
+      <div class="tablewrap"><table id="tRuas"></table></div>
+    </section>
+
+    <section class="card wide" id="secDesf" hidden>
+      <header><h2>Quantos chamados viram poda?</h2></header>
+      <p class="frase" id="desfFrase"></p>
+      <p class="note" id="desfFrase2"></p>
+      <div class="kpis" id="desfKpis"></div>
+      <div class="chart" id="cDesfTotal"></div>
+      <div id="boxDesfecho" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+        <h3 style="font-size:16px">Por zona</h3>
+        <div class="legend" id="legDesfecho"></div>
+        <div class="chart" id="cDesfecho"></div>
+        <p class="note">"Podado" é o status "Fechado com solução". "Fechado sem poda" junta sem possibilidade de atendimento, não constatado, cancelado, fechado de ofício e fechado com informação.</p>
+      </div>
+      <div style="min-width:0;margin-top:6px"><h3 style="font-size:16px;margin-bottom:2px">Bairros onde menos chamados viram poda</h3><p class="note" id="nDesfB"></p><div class="tablewrap"><table id="tDesfB"></table></div></div>
+      <p class="note" id="desfStatus"></p>
+    </section>
+
+    <section class="card wide" id="secTempo" hidden>
+      <header><h2>Quanto tempo leva a poda?</h2><div class="row" id="tempoModoBox" hidden><span class="note">Contar:</span><div class="seg" id="tempoModo" role="group" aria-label="Quais chamados contar"><button type="button" data-t="todos">Todos os fechados</button><button type="button" data-t="sol">Só os podados</button></div></div></header>
+      <p class="note">dias entre a abertura do chamado no 1746 e o fechamento</p>
+      <div class="kpis k3" id="tempoKpis"></div>
+      <div class="grid" style="margin-top:4px">
+        <div style="min-width:0"><h3 style="font-size:16px;margin-bottom:6px">Tempo médio por zona</h3><div class="chart" id="cTempoZona"></div></div>
+        <div style="min-width:0"><h3 style="font-size:16px;margin-bottom:2px">Bairros que mais esperam</h3><p class="note" id="nTempo"></p><div class="tablewrap"><table id="tTempo"></table></div></div>
+      </div>
+      <p class="note">Em "Todos os fechados", a conta inclui chamados encerrados sem poda (por exemplo, sem possibilidade de atendimento). Tempos acima de 365 dias contam como 365. Chamados ainda pendentes ou em andamento não entram na média. Por isso, nos meses mais recentes, que ainda têm muitos chamados abertos, o tempo parece menor do que é.</p>
+    </section>
+
+    <section class="card wide">
+      <h2>Como ler este painel</h2>
+      <div class="help">
+        <div><h3>De onde vêm os números</h3><p>Cada chamado de poda aberto no 1746, sem duplicados (mesma rua, mesmo número, mesmo horário). O bairro é o registrado no chamado; quando falta, usamos o bairro da rua.</p></div>
+        <div><h3>Zonas</h3><p>Vêm da área de planejamento da Prefeitura. Centro é a AP1; Zona Sul é a AP2 sem Tijuca e Vila Isabel, que contam como Zona Norte junto com a AP3; Zona Oeste junta AP4 (Barra e Jacarepaguá) e AP5.</p></div>
+        <div><h3>Chamados por km²</h3><p>Divide os chamados pela área do bairro, calculada a partir do contorno oficial. Assim um bairro grande, como Campo Grande, não aparece na frente só por ser grande. Ainda não desconta áreas sem rua, como morros e parques.</p></div>
+        <div><h3>Chamados por habitante</h3><p>Divide os chamados pela população do bairro no Censo 2022. Mostra onde as pessoas pedem mais poda, mas bairros com pouca gente e muita rua (como áreas comerciais) podem aparecer bem altos.</p></div>
+        <div><h3>Cuidado ao comparar</h3><p>Mais chamados não quer dizer mais árvores. Alguns bairros ligam mais para o 1746 do que outros. Esse é o viés de reporte que o projeto precisa investigar.</p></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>window.__DADOS__=__DADOS__;</script>
+<script>(function(){
+const ZONAS=["Zona Norte","Zona Oeste","Zona Sul","Centro"]; // ordem fixa (cores validadas nessa ordem)
+const ZVAR={"Zona Norte":"--z-norte","Zona Oeste":"--z-oeste","Zona Sul":"--z-sul","Centro":"--z-centro"};
+const FAIXAS_FILTRO=[["all","Qualquer",-Infinity,Infinity],["seco","Seco (até 50 mm)",-Infinity,50],["mod","Moderado (50 a 150 mm)",50,150],["forte","Muito chuvoso (mais de 150 mm)",150,Infinity]];
+const FAIXAS_GRAF=[["até 50",0,50],["50–100",50,100],["100–150",100,150],["150–250",150,250],["250+",250,Infinity]];
+const LIMITE_CHUVA=1000; // mm no mês: acima disso é quase certamente erro do pluviômetro
+const REGIAO_NOMES={"Meier":"Méier","Jacarepagua":"Jacarepaguá","Inhauma":"Inhaúma","Iraja":"Irajá","Paqueta":"Paquetá","Portuaria":"Portuária","Sao Cristovao":"São Cristóvão","Vigario Geral":"Vigário Geral","Complexo Da Mare":"Complexo da Maré","Santa Tereza":"Santa Teresa"};
+function nomeRegiao(r){if(REGIAO_NOMES[r])return REGIAO_NOMES[r];return r.replace(/ (Da|De|Do|Das|Dos) /g,m=>m.toLowerCase());}
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("pt-BR");
+const nf1=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1,minimumFractionDigits:1});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const zc=z=>ZVAR[z]?css(ZVAR[z]):css("--muted");
+const mesLongo=s=>MES[+s.slice(5,7)-1]+" "+s.slice(0,4);
+const mesCurto=s=>MES[+s.slice(5,7)-1]+"/"+s.slice(2,4);
+
+let D=null,S=null,SAMPLE=window.__EXEMPLO__;
+
+function prep(d){
+  if(!d||!Array.isArray(d.meses)||!Array.isArray(d.bairros)||!Array.isArray(d.bm)) throw new Error("O arquivo não tem o formato do painel (faltam meses, bairros ou bm).");
+  const M=d.meses.length,B=d.bairros.length;
+  const fech=new Float64Array(B*M),sdias=new Float64Array(B*M),ate30=new Float64Array(B*M),nsol=new Float64Array(B*M),ssol=new Float64Array(B*M),sol30=new Float64Array(B*M),nprov=new Float64Array(B*M),nsem=new Float64Array(B*M),cham=new Float64Array(B*M),chuva=new Float64Array(B*M).fill(NaN),dias=new Float64Array(B*M).fill(NaN),tem=new Uint8Array(B*M);
+  let suspeitas=0;
+  let temTempo=false,temDesfecho=false;
+  for(const r of d.bm){const [b,m,c,ch,di,nf_,sd,a30,ns,ss,s30,np,nse]=r;if(b==null||m==null||b>=B||m>=M)continue;const k=b*M+m;tem[k]=1;cham[k]+=+c||0;
+    if(nf_!=null){temTempo=true;fech[k]+=+nf_||0;sdias[k]+=+sd||0;ate30[k]+=+a30||0;}
+    if(ns!=null){temDesfecho=true;nsol[k]+=+ns||0;ssol[k]+=+ss||0;sol30[k]+=+s30||0;nprov[k]+=+np||0;nsem[k]+=+nse||0;}
+    if(ch!=null&&ch!==""){if(+ch>LIMITE_CHUVA){suspeitas++;continue;}chuva[k]=+ch;if(di!=null&&di!=="")dias[k]=+di;}}
+  let ultChuva=-1;for(let m=0;m<M;m++)for(let b=0;b<B;b++)if(!isNaN(chuva[b*M+m])){ultChuva=m;break;}
+  const bairros=d.bairros.map((x,i)=>({i,n:x.n||("Bairro "+(i+1)),z:ZONAS.includes(x.z)?x.z:(x.z||"Sem zona"),r:nomeRegiao(x.r||""),p:(x.p>0?+x.p:NaN),lat:+x.lat,lon:+x.lon,g:(x.g&&x.g.length)?x.g:null}));
+  bairros.forEach(b=>{b.area=NaN;if(!b.g)return;let a=0;for(const r of b.g){const la0=r.reduce((s,p)=>s+p[1],0)/r.length,kx=111320*Math.cos(la0*Math.PI/180),ky=110540;let s2=0;for(let j=0,k=r.length-1;j<r.length;k=j++)s2+=(r[k][0]*kx)*(r[j][1]*ky)-(r[j][0]*kx)*(r[k][1]*ky);a+=Math.abs(s2)/2;}b.area=a/1e6;});
+  const ruas=(d.ruas||[]).map((x,i)=>({i,n:x.n||"(sem nome)",b:x.b}));
+  const zonas=ZONAS.filter(z=>bairros.some(b=>b.z===z)).concat([...new Set(bairros.map(b=>b.z))].filter(z=>!ZONAS.includes(z)));
+  // subtipos (export versao 4): as mesmas contas separadas por subtipo, em bms
+  const subtipos=Array.isArray(d.subtipos)&&Array.isArray(d.bms)&&d.subtipos.length?d.subtipos.map((x,i)=>({i,n:String(x.n||"(sem subtipo)"),k:+x.k||0,poda:!!x.poda})):null;
+  const base={cham,fech,sdias,ate30,nsol,ssol,sol30,nprov,nsem};
+  return {subtipos,temSub:!!subtipos,base,subAtual:"todos",nsol,ssol,sol30,nprov,nsem,temDesfecho,fech,sdias,ate30,temTempo,suspeitas,ultChuva,raw:d,M,B,meses:d.meses,bairros,ruas,rm:d.rm||[],cham,chuva,dias,tem,zonas,exemplo:!!d.exemplo,fonte:d.fonte||"",gerado:d.gerado_em||""};
+}
+
+const subPadrao=()=>D.temSub&&D.subtipos.some(x=>x.poda)?"poda":"todos";
+function subPassa(k){if(!D.temSub||S.sub==="todos"||k==null)return true;const x=D.subtipos[k];if(!x)return false;return S.sub==="poda"?x.poda:k===+S.sub;}
+// troca as contas por bairro e mês pelas do subtipo escolhido
+function aplicarSubtipo(){
+  const alvo=D.temSub?S.sub:"todos";if(D.subAtual===alvo)return;
+  const K=["cham","fech","sdias","ate30","nsol","ssol","sol30","nprov","nsem"];
+  if(alvo==="todos"){for(const k of K)D[k]=D.base[k];}
+  else{const N=D.B*D.M,A={};for(const k of K)A[k]=new Float64Array(N);
+    for(const r of D.raw.bms){const [b,m,sb,c,nf_,sd,a30,ns,ss,s30,np,nse]=r;if(b==null||m==null||b>=D.B||m>=D.M||!subPassa(sb))continue;const k=b*D.M+m;
+      A.cham[k]+=+c||0;A.fech[k]+=+nf_||0;A.sdias[k]+=+sd||0;A.ate30[k]+=+a30||0;A.nsol[k]+=+ns||0;A.ssol[k]+=+ss||0;A.sol30[k]+=+s30||0;A.nprov[k]+=+np||0;A.nsem[k]+=+nse||0;}
+    for(const k of K)D[k]=A[k];}
+  D.subAtual=alvo;
+}
+function estadoInicial(){return {sub:subPadrao(),a:0,b:D.M-1,zonas:new Set(D.zonas),regiao:"",chuva:"all",bairro:null,mapa:(S&&S.mapa)||"chamados",tempo:(S&&S.tempo)||"todos",medida:(S&&S.medida)||"total"};}
+const temArea=()=>D.bairros.some(b=>b.area>0);
+const temPop=()=>D.bairros.some(b=>b.p>0);
+const porKm=()=>(S.medida==="km2"&&temArea())||(S.medida==="hab"&&temPop());
+const denom=b=>S.medida==="hab"?(b.p>0?b.p/1e4:NaN):b.area;
+const unid=()=>S.medida==="hab"?"por 10 mil habitantes":"por km²";
+const unidC=()=>S.medida==="hab"?"/10 mil hab.":"/km²";
+const fmtD=v=>isNaN(v)?"–":(v>=10?nf.format(Math.round(v)):nf1.format(v));
+const dens=(c,a)=>a>0?c/a:NaN;
+
+function carregar(dados,nomeArquivo){
+  D=prep(dados);S=estadoInicial();
+  const bn=$("banner"),bm=$("bannerMsg");
+  if(D.exemplo){bn.classList.remove("real");bm.innerHTML="<strong>Dados de exemplo.</strong> Os números abaixo são simulados só para mostrar o formato do painel. Para ver os dados reais, rode a célula de exportação no Colab e carregue aqui o arquivo <code>painel_poda.json</code>.";$("btnSample").hidden=true;}
+  else{bn.classList.add("real");bm.textContent="";const s=document.createElement("strong");s.textContent="Dados reais do 1746. ";bm.appendChild(s);bm.appendChild(document.createTextNode((nomeArquivo?("Arquivo "+nomeArquivo+". "):"")+(D.fonte?D.fonte+". ":"")+(D.gerado?"Gerado em "+D.gerado+".":"")));$("btnSample").hidden=!SAMPLE;}
+  montarControles();render();
+}
+
+function montarControles(){
+  const oa=D.meses.map((m,i)=>`<option value="${i}">${esc(mesLongo(m))}</option>`).join("");
+  $("mesA").innerHTML=oa;$("mesB").innerHTML=oa;
+  $("zonas").innerHTML=D.zonas.map(z=>`<button type="button" class="chip" data-z="${esc(z)}"><span class="sw" style="background:${zc(z)}"></span>${esc(z)}</button>`).join("");
+  $("subBox").hidden=!D.temSub;
+  if(D.temSub){const tp=D.subtipos.filter(x=>x.poda).reduce((s,x)=>s+x.k,0),tt=D.subtipos.reduce((s,x)=>s+x.k,0);
+    $("subtipo").innerHTML=(tp?`<option value="poda">Só pedidos de poda (${nf.format(tp)})</option>`:"")+`<option value="todos">Todos os subtipos (${nf.format(tt)})</option>`+
+      `<optgroup label="Um subtipo">`+D.subtipos.map(x=>`<option value="${x.i}">${esc(x.n)} (${nf.format(x.k)})</option>`).join("")+`</optgroup>`;}
+  $("chuvas").innerHTML=FAIXAS_FILTRO.map(f=>`<button type="button" class="chip" data-c="${f[0]}">${esc(f[1])}</button>`).join("");
+  sincronizar();
+}
+function opcoesRegiao(){
+  const rs=[...new Set(D.bairros.filter(b=>S.zonas.has(b.z)).map(b=>b.r).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
+  if(S.regiao&&!rs.includes(S.regiao))S.regiao="";
+  $("regiao").innerHTML=`<option value="">Todas</option>`+rs.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("");
+  $("regiao").value=S.regiao;
+}
+function sincronizar(){
+  $("mesA").value=S.a;$("mesB").value=S.b;if(D.temSub)$("subtipo").value=S.sub;
+  for(const el of $("zonas").children)el.setAttribute("aria-pressed",S.zonas.has(el.dataset.z));
+  for(const el of $("chuvas").children)el.setAttribute("aria-pressed",S.chuva===el.dataset.c);
+  opcoesRegiao();
+  const bb=$("bairroBox");
+  if(S.bairro!=null){bb.hidden=false;$("bairroChip").textContent=D.bairros[S.bairro].n+"  ✕";$("bairroChip").setAttribute("aria-label","Tirar o filtro do bairro "+D.bairros[S.bairro].n);}else bb.hidden=true;
+  for(const el of $("mapMode").children)el.setAttribute("aria-pressed",S.mapa===el.dataset.m);
+  for(const el of $("medida").children)el.setAttribute("aria-pressed",S.medida===el.dataset.k);
+  $("medidaBox").hidden=!temArea();$("medHab").hidden=!temPop();if(S.medida==="hab"&&!temPop())S.medida="total";
+  const p=$("presets").children,last=D.M-1;
+  p[0].setAttribute("aria-pressed",S.a===0&&S.b===last);
+  p[1].setAttribute("aria-pressed",S.b===last&&S.a===Math.max(0,last-11)&&!(S.a===0));
+  const ano=anoCheio();p[2].setAttribute("aria-pressed",!!ano&&S.a===ano[0]&&S.b===ano[1]);
+}
+function anoCheio(){for(let i=D.M-1;i>=11;i--){if(D.meses[i].slice(5,7)==="12"&&D.meses[i-11].slice(5,7)==="01")return [i-11,i];}return null;}
+
+// ---------- filtro ----------
+function bairroPassa(b){const x=D.bairros[b];if(!S.zonas.has(x.z))return false;if(S.regiao&&x.r!==S.regiao)return false;if(S.bairro!=null&&b!==S.bairro)return false;return true;}
+function chuvaNaFaixa(v){if(S.chuva==="all")return true;if(isNaN(v))return false;const f=FAIXAS_FILTRO.find(f=>f[0]===S.chuva);return (f[2]===-Infinity||v>=f[2])&&v<f[3];}
+
+function agregar(){
+  const {M,B}=D,a=Math.min(S.a,S.b),b=Math.max(S.a,S.b);
+  const pass=new Uint8Array(B*M);
+  const porMesZona=Array.from({length:M},()=>({})),chuvaMes=new Float64Array(M),nChuvaMes=new Float64Array(M);
+  const porBairro=D.bairros.map(()=>({c:0,ch:0,nch:0,n:0}));
+  const porZona={};const faixas=FAIXAS_GRAF.map(()=>({c:0,n:0}));
+  let tot=0,chTot=0,nCh=0,nLin=0;const areaZona={},tz={};let areaTot=0;const tb=D.bairros.map(()=>({f:0,s:0,a:0}));const tt={f:0,s:0,a:0};const dz={};const db=D.bairros.map(()=>({t:0,sol:0,prov:0,sem:0}));const so=S.tempo==="sol"&&D.temDesfecho;
+  for(let bi=0;bi<B;bi++){
+    if(!bairroPassa(bi))continue;const z=D.bairros[bi].z;const ar=denom(D.bairros[bi]);if(ar>0){areaZona[z]=(areaZona[z]||0)+ar;areaTot+=ar;}
+    for(let m=a;m<=b;m++){
+      const k=bi*M+m;if(!D.tem[k])continue;const v=D.chuva[k];
+      if(!chuvaNaFaixa(v))continue;
+      pass[k]=1;const c=D.cham[k];nLin++;
+      if(D.temDesfecho){const q=dz[z]||(dz[z]={t:0,sol:0,prov:0,sem:0});q.t+=D.cham[k];q.sol+=D.nsol[k];q.prov+=D.nprov[k];q.sem+=D.nsem[k];const r=db[bi];r.t+=D.cham[k];r.sol+=D.nsol[k];r.prov+=D.nprov[k];r.sem+=D.nsem[k];}
+      if(D.temTempo){const f=so?D.nsol[k]:D.fech[k],sd=so?D.ssol[k]:D.sdias[k],a3=so?D.sol30[k]:D.ate30[k];tb[bi].f+=f;tb[bi].s+=sd;tb[bi].a+=a3;tt.f+=f;tt.s+=sd;tt.a+=a3;const q=tz[z]||(tz[z]={f:0,s:0,a:0});q.f+=f;q.s+=sd;q.a+=a3;}
+      tot+=c;porMesZona[m][z]=(porMesZona[m][z]||0)+c;porZona[z]=(porZona[z]||0)+c;
+      const pb=porBairro[bi];pb.c+=c;pb.n++;
+      if(!isNaN(v)){chuvaMes[m]+=v;nChuvaMes[m]++;chTot+=v;nCh++;pb.ch+=v;pb.nch++;
+        const fi=FAIXAS_GRAF.findIndex(f=>v>=f[1]&&v<f[2]);if(fi>=0){faixas[fi].c+=c;faixas[fi].n++;}}
+    }
+  }
+  const ruas=new Float64Array(D.ruas.length);
+  for(const [r,m,c,sb] of D.rm){const ru=D.ruas[r];if(!ru||!subPassa(sb))continue;if(pass[ru.b*M+m])ruas[r]+=+c||0;}
+  // meses realmente presentes no filtro
+  const mesesAtivos=[];for(let m=a;m<=b;m++){let t=0,has=false;for(const z in porMesZona[m]){t+=porMesZona[m][z];has=true;}if(has)mesesAtivos.push([m,t]);}
+  return {dz,db,tb,tt,tz,areaZona,areaTot,a,b,pass,porMesZona,chuvaMes,nChuvaMes,porBairro,porZona,faixas,tot,chMed:nCh?chTot/nCh:NaN,nLin,ruas,mesesAtivos};
+}
+
+// ---------- tooltip ----------
+const tip=$("tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.display="block";moveTip(e);}
+function moveTip(e){let x,y;if(e.clientX!=null&&e.type!=="focus"){x=e.clientX;y=e.clientY;}else{const r=e.target.getBoundingClientRect();x=r.left+r.width/2;y=r.top;}
+  const w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth,vh=innerHeight;let L=x+14,T=y-h-10;if(L+w>vw-8)L=x-w-14;if(L<8)L=8;if(T<8)T=y+18;if(T+h>vh-8)T=vh-h-8;tip.style.left=L+"px";tip.style.top=T+"px";}
+function hideTip(){tip.style.display="none";}
+function tipRow(cor,nome,val){return `<div class="r"><span>${cor?`<i class="ln" style="background:${cor}"></i>`:""}${esc(nome)}</span><b>${esc(val)}</b></div>`;}
+function ligarTips(root,fn){root.querySelectorAll("[data-tip]").forEach(el=>{
+  const h=e=>showTip(e,fn(el.dataset.tip));el.addEventListener("pointerenter",h);el.addEventListener("pointermove",moveTip);el.addEventListener("pointerleave",hideTip);el.addEventListener("focus",h);el.addEventListener("blur",hideTip);});}
+
+// ---------- KPIs ----------
+function kpis(A){
+  const nm=A.mesesAtivos.length;let top=null;for(const [m,t] of A.mesesAtivos)if(!top||t>top[1])top=[m,t];
+  const km=porKm(),val=(p,i)=>km?dens(p.c,denom(D.bairros[i])):p.c;
+  let bt=-1,bi=null;A.porBairro.forEach((p,i)=>{const v=val(p,i);if(p.n&&v>bt){bt=v;bi=i;}});
+  const card=(k,v,d)=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`;
+  $("kpis").innerHTML=
+    card(!D.temSub?"Chamados de poda":S.sub==="poda"?"Pedidos de poda":S.sub==="todos"?"Chamados (todos os subtipos)":D.subtipos[+S.sub].n,nf.format(A.tot),nm?`em ${nm} ${nm===1?"mês":"meses"}, de ${mesLongo(D.meses[A.a])} a ${mesLongo(D.meses[A.b])}`:"nenhum mês no filtro")+
+    card("Média por mês",nm?nf.format(Math.round(A.tot/nm)):"–",top?`pico em ${mesLongo(D.meses[top[0]])}: ${nf.format(top[1])}`:"")+
+    card(km?"Bairro com mais chamados "+unid():"Bairro com mais chamados",bi!=null&&bt>0?D.bairros[bi].n:"–",bi!=null&&bt>0?(km?`${fmtD(bt)} ${unid()} · ${nf.format(A.porBairro[bi].c)} chamados`:`${nf.format(bt)} chamados · ${D.bairros[bi].z}`):"")+
+    card("Chuva média no mês",isNaN(A.chMed)?"–":nf.format(Math.round(A.chMed))+" mm","por bairro, nos meses filtrados");
+}
+
+// ---------- série mensal empilhada por zona ----------
+function serie(A){
+  const el=$("cSerie"),W=Math.max(320,el.clientWidth),H=W<560?200:240,ml=46,mr=8,mt=10,mb=26;
+  const zs=D.zonas.filter(z=>S.zonas.has(z));
+  $("legSerie").innerHTML=zs.map(z=>`<span><i style="background:${zc(z)}"></i>${esc(z)}</span>`).join("");
+  const ms=[];for(let m=A.a;m<=A.b;m++)ms.push(m);
+  let max=0;for(const m of ms){let t=0;for(const z of zs)t+=A.porMesZona[m][z]||0;max=Math.max(max,t);}
+  const ny=nice(max),iw=W-ml-mr,ih=H-mt-mb,bw=iw/ms.length,gap=Math.min(2,bw*0.25),y=v=>mt+ih-(v/ny.max)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Chamados por mês, empilhados por zona">`;
+  for(const t of ny.ticks){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="${css("--line")}" stroke-width="1"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t)}</text>`;}
+  ms.forEach((m,i)=>{
+    const x=ml+i*bw;let acc=0;const segs=[];
+    zs.forEach(z=>{const v=A.porMesZona[m][z]||0;if(v>0)segs.push([z,acc,v]);acc+=v;});
+    s+=`<g class="hit" tabindex="0" data-tip="${m}">`;
+    s+=`<rect x="${x}" y="${mt}" width="${bw}" height="${ih}" fill="transparent"/>`;
+    segs.forEach(([z,a0,v],j)=>{const top=j===segs.length-1;const y0=y(a0),y1=y(a0+v);const h=Math.max(0,y0-y1-(j>0?1:0));
+      if(top&&h>3){const w=bw-gap,r=Math.min(3,w/2);s+=`<path class="mk" fill="${zc(z)}" d="M${x+gap/2},${y1+h} V${y1+r} q0,-${r} ${r},-${r} H${x+gap/2+w-r} q${r},0 ${r},${r} V${y1+h} Z"/>`;}
+      else s+=`<rect class="mk" x="${x+gap/2}" y="${y1}" width="${bw-gap}" height="${h}" fill="${zc(z)}"/>`;});
+    s+=`</g>`;
+    const mm=D.meses[m].slice(5,7);
+    if(mm==="01"||i===0){const lab=ms.length>30?D.meses[m].slice(0,4):mesCurto(D.meses[m]);if(ms.length<=30||mm==="01")s+=`<text x="${x+1}" y="${H-8}">${esc(lab)}</text><line x1="${x}" x2="${x}" y1="${mt+ih}" y2="${mt+ih+4}" stroke="${css("--axis")}"/>`;}
+  });
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ih}" y2="${mt+ih}" stroke="${css("--axis")}"/></svg>`;
+  el.innerHTML=ms.length?s:`<div class="empty">Nenhum mês no período escolhido.</div>`;
+  ligarTips(el,k=>{const m=+k;let t=0,h=`<div class="t">${esc(mesLongo(D.meses[m]))}</div>`;
+    [...zs].reverse().forEach(z=>{const v=A.porMesZona[m][z]||0;t+=v;h+=tipRow(zc(z),z,nf.format(v));});
+    h+=tipRow("","Total",nf.format(t));const c=A.nChuvaMes[m]?A.chuvaMes[m]/A.nChuvaMes[m]:NaN;h+=tipRow(css("--rain"),"Chuva média",isNaN(c)?"sem dado":nf.format(Math.round(c))+" mm");return h;});
+  chuvaSerie(A,ms,W,ml,mr,bw,gap);
+}
+function chuvaSerie(A,ms,W,ml,mr,bw,gap){
+  const el=$("cChuva"),H=90,mt=6,mb=8,ih=H-mt-mb;
+  const vals=ms.map(m=>A.nChuvaMes[m]?A.chuvaMes[m]/A.nChuvaMes[m]:NaN);
+  const max=Math.max(1,...vals.filter(v=>!isNaN(v)));const ny=nice(max,2),y=v=>mt+ih-(v/ny.max)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Chuva média por mês">`;
+  for(const t of ny.ticks){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="${css("--line")}"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t)}</text>`;}
+  ms.forEach((m,i)=>{const v=vals[i];const x=ml+i*bw;s+=`<g class="hit" tabindex="-1" data-tip="${m}"><rect x="${x}" y="${mt}" width="${bw}" height="${ih}" fill="transparent"/>`;
+    if(!isNaN(v)){const h=Math.max(0,y(0)-y(v));const w=bw-gap,r=Math.min(2,w/2,h);s+=`<path class="mk" fill="${css("--rain")}" d="M${x+gap/2},${y(0)} V${y(v)+r} q0,-${r} ${r},-${r} H${x+gap/2+w-r} q${r},0 ${r},${r} V${y(0)} Z"/>`;}
+    s+=`</g>`;});
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="${css("--axis")}"/></svg>`;
+  el.innerHTML=ms.length?s:"";
+  ligarTips(el,k=>{const m=+k;const c=A.nChuvaMes[m]?A.chuvaMes[m]/A.nChuvaMes[m]:NaN;return `<div class="t">${esc(mesLongo(D.meses[m]))}</div>`+tipRow(css("--rain"),"Chuva média",isNaN(c)?"sem dado":nf.format(Math.round(c))+" mm")+tipRow("","Bairros com medição",nf.format(A.nChuvaMes[m]));});
+}
+function nice(max,n=4){if(!(max>0))return{max:1,ticks:[0,1]};const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;const top=Math.ceil(max/st)*st;const t=[];for(let v=0;v<=top+1e-9;v+=st)t.push(+v.toFixed(6));return{max:top,ticks:t};}
+
+// ---------- zonas ----------
+function porZona(A){
+  const el=$("cZona"),W=Math.max(300,el.clientWidth),zs=D.zonas,rh=34,H=zs.length*rh+4,ml=96,mr=110;
+  const km=porKm(),zv=z=>km?dens(A.porZona[z]||0,A.areaZona[z]||0):(A.porZona[z]||0);
+  $("tZona").textContent=km?"Chamados "+unid()+", por zona":"Chamados por zona";
+  const max=Math.max(1e-9,...zs.map(z=>zv(z)||0));let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Chamados por zona">`;
+  zs.forEach((z,i)=>{const v=zv(z)||0,on=S.zonas.has(z),w=(W-ml-mr)*v/max,yy=i*rh+6,pct=A.tot?(A.porZona[z]||0)/A.tot*100:0;
+    s+=`<g class="hit" tabindex="0" role="button" data-z="${esc(z)}" data-tip="${esc(z)}" aria-label="${esc(z)}: ${nf.format(v)} chamados">`;
+    s+=`<rect x="0" y="${yy-4}" width="${W}" height="${rh}" fill="transparent"/>`;
+    s+=`<text class="lbl" x="0" y="${yy+15}" style="font-size:14px${on?"":";opacity:.5"}">${esc(z)}</text>`;
+    s+=`<rect x="${ml}" y="${yy+2}" width="${W-ml-mr}" height="18" rx="4" fill="${css("--off")}"/>`;
+    if(w>0)s+=`<rect class="mk" x="${ml}" y="${yy+2}" width="${Math.max(4,w)}" height="18" rx="4" fill="${zc(z)}" ${on?"":'opacity=".35"'}/>`;
+    s+=`<text class="val" x="${W-mr+8}" y="${yy+15}">${km?fmtD(v):nf.format(v)}</text><text x="${W-4}" y="${yy+15}" text-anchor="end">${!on?"fora":km?unidC():(A.tot?nf1.format(pct)+"%":"")}</text></g>`;});
+  el.innerHTML=s+"</svg>";
+  ligarTips(el,z=>{const bs=D.bairros.filter(b=>b.z===z).length;return `<div class="t">${esc(z)}</div>`+tipRow(zc(z),"Chamados",nf.format(A.porZona[z]||0))+(km?tipRow("","Chamados "+unid(),fmtD(dens(A.porZona[z]||0,A.areaZona[z]||0))):"")+tipRow("","Bairros no mapa",nf.format(bs))+`<div class="muted" style="margin-top:4px">Clique para ver só esta zona</div>`;});
+  el.querySelectorAll("[data-z]").forEach(g=>{const f=()=>{const z=g.dataset.z;if(S.zonas.size===1&&S.zonas.has(z))S.zonas=new Set(D.zonas);else S.zonas=new Set([z]);S.bairro=null;hideTip();atualizar();};
+    g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}});});
+}
+
+// ---------- faixas de chuva ----------
+function faixas(A){
+  const el=$("cFaixa"),W=Math.max(300,el.clientWidth),H=190,ml=36,mr=6,mt=18,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const vals=A.faixas.map(f=>f.n?f.c/f.n:NaN),max=Math.max(1,...vals.filter(v=>!isNaN(v)));const ny=nice(max,3),y=v=>mt+ih-(v/ny.max)*ih;
+  const bw=iw/FAIXAS_GRAF.length;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Média de chamados por faixa de chuva">`;
+  for(const t of ny.ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="${css("--line")}"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t)}</text>`;
+  const lo=css("--rain-lo"),hi=css("--rain-hi");
+  FAIXAS_GRAF.forEach((f,i)=>{const v=vals[i],x=ml+i*bw+bw*0.18,w=bw*0.64;
+    s+=`<g class="hit" tabindex="0" data-tip="${i}"><rect x="${ml+i*bw}" y="${mt}" width="${bw}" height="${ih+mb}" fill="transparent"/>`;
+    if(!isNaN(v)){const h=y(0)-y(v),r=Math.min(4,w/2,h);s+=`<path class="mk" fill="${mix(lo,hi,0.35+0.65*i/(FAIXAS_GRAF.length-1))}" d="M${x},${y(0)} V${y(v)+r} q0,-${r} ${r},-${r} H${x+w-r} q${r},0 ${r},${r} V${y(0)} Z"/><text class="val" x="${x+w/2}" y="${y(v)-5}" text-anchor="middle">${nf1.format(v)}</text>`;}
+    else s+=`<text x="${x+w/2}" y="${y(0)-6}" text-anchor="middle">sem meses</text>`;
+    s+=`<text class="lbl" x="${x+w/2}" y="${H-16}" text-anchor="middle">${esc(f[0])}</text></g>`;});
+  s+=`<text x="${ml+iw/2}" y="${H-1}" text-anchor="middle">chuva no mês, em mm</text><line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="${css("--axis")}"/></svg>`;
+  el.innerHTML=s;
+  ligarTips(el,k=>{const f=A.faixas[+k];return `<div class="t">Meses com chuva de ${esc(FAIXAS_GRAF[+k][0])} mm no bairro</div>`+tipRow("","Média por bairro-mês",f.n?nf1.format(f.c/f.n):"–")+tipRow("","Bairro-meses nessa faixa",nf.format(f.n))+tipRow("","Chamados somados",nf.format(f.c));});
+}
+
+// ---------- mapa ----------
+function mix(a,b,t){const p=h=>{h=h.replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));};const A=p(a),B=p(b);return "rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")+")";}
+function mapa(A){
+  const el=$("cMapa"),W=Math.max(300,el.clientWidth),bs=D.bairros,temGeo=bs.some(b=>b.g&&b.g.length);
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;const lat0=-22.92*Math.PI/180,k=Math.cos(lat0);
+  const P=(lon,lat)=>[lon*k,-lat];
+  const ext=(lon,lat)=>{const [x,y]=P(lon,lat);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;};
+  bs.forEach(b=>{if(temGeo&&b.g)b.g.forEach(r=>r.forEach(([lo,la])=>ext(lo,la)));if(isFinite(b.lon))ext(b.lon,b.lat);});
+  if(!isFinite(x0)){el.innerHTML=`<div class="empty">O arquivo não tem coordenadas dos bairros.</div>`;return;}
+  const pad=temGeo?4:18,sc=(W-2*pad)/(x1-x0||1),H=Math.round((y1-y0)*sc+2*pad);
+  const T=(lon,lat)=>{const [x,y]=P(lon,lat);return [(x-x0)*sc+pad,(y-y0)*sc+pad];};
+  const modo=S.mapa,km=porKm(),val=A.porBairro.map((p,i)=>modo==="chuva"?(p.nch?p.ch/p.nch:NaN):(km?dens(p.c,denom(bs[i])):p.c));
+  const on=bs.map((b,i)=>A.porBairro[i].n>0);
+  const vmax=Math.max(1e-9,...val.filter((v,i)=>on[i]&&!isNaN(v)));
+  const lo=css(modo==="chuva"?"--rain-lo":"--ramp-lo"),hi=css(modo==="chuva"?"--rain-hi":"--ramp-hi"),off=css("--off"),surf=css("--surface");
+  const cor=i=>!on[i]||isNaN(val[i])?off:mix(lo,hi,Math.sqrt(Math.max(0,val[i])/vmax));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Mapa dos bairros do Rio">`;
+  const ordem=bs.map((b,i)=>i);
+  if(temGeo){
+    ordem.forEach(i=>{const b=bs[i];if(!b.g)return;const d=b.g.map(r=>"M"+r.map(([lo,la])=>T(lo,la).map(v=>v.toFixed(1)).join(",")).join("L")+"Z").join("");
+      s+=`<g class="hit" tabindex="0" role="button" data-b="${i}" data-tip="${i}" aria-label="${esc(b.n)}"><path class="mk" d="${d}" fill="${cor(i)}" stroke="${S.bairro===i?css("--ink"):surf}" stroke-width="${S.bairro===i?2:0.8}" fill-rule="evenodd"/></g>`;});
+    ordem.forEach(i=>{const b=bs[i];if(b.g||!isFinite(b.lon))return;const [x,y]=T(b.lon,b.lat);
+      s+=`<g class="hit" tabindex="0" role="button" data-b="${i}" data-tip="${i}" aria-label="${esc(b.n)}"><circle cx="${x}" cy="${y}" r="12" fill="transparent"/><circle class="mk" cx="${x}" cy="${y}" r="6" fill="${cor(i)}" stroke="${S.bairro===i?css("--ink"):css("--ink-2")}" stroke-width="${S.bairro===i?2:1}"/></g>`;});
+  }else{
+    const cmax=Math.max(1,...A.porBairro.map((p,i)=>on[i]?p.c:0)),rmax=Math.min(22,W/28);
+    ordem.sort((a,b)=>A.porBairro[b].c-A.porBairro[a].c).forEach(i=>{const b=bs[i];if(!isFinite(b.lon))return;const [x,y]=T(b.lon,b.lat);
+      const r=on[i]?Math.max(4,rmax*Math.sqrt(A.porBairro[i].c/cmax)):3.5;
+      s+=`<g class="hit" tabindex="0" role="button" data-b="${i}" data-tip="${i}" aria-label="${esc(b.n)}"><circle cx="${x}" cy="${y}" r="${Math.max(r,12)}" fill="transparent"/><circle class="mk" cx="${x}" cy="${y}" r="${r}" fill="${cor(i)}" stroke="${S.bairro===i?css("--ink"):surf}" stroke-width="${S.bairro===i?2.5:1.5}"/></g>`;});
+  }
+  // rótulos dos 5 maiores
+  const top=bs.map((b,i)=>i).filter(i=>on[i]&&!isNaN(val[i])).sort((a,b)=>val[b]-val[a]).slice(0,W<500?3:6);
+  const postos=[];
+  top.forEach(i=>{const b=bs[i];let c=isFinite(b.lon)?[b.lon,b.lat]:null;if(!c&&b.g){const r=b.g[0];c=[r.reduce((s,p)=>s+p[0],0)/r.length,r.reduce((s,p)=>s+p[1],0)/r.length];}if(!c)return;const [x,y]=T(c[0],c[1]);
+    const lw=b.n.length*7+8;if(postos.some(([px,py,pw])=>Math.abs(px-x)<(pw+lw)/2&&Math.abs(py-y)<16))return;postos.push([x,y,lw]);
+    s+=`<text class="val" x="${x}" y="${y-(temGeo?0:10)}" text-anchor="middle" style="paint-order:stroke;stroke:${surf};stroke-width:3px;pointer-events:none">${esc(b.n)}</text>`;});
+  el.innerHTML=s+"</svg>";
+  $("mapRamp").innerHTML=`<span>${modo==="chuva"?"menos chuva":km?"menos chamados "+unid():"menos chamados"}</span><i style="background:linear-gradient(90deg,${lo},${hi})"></i><span>${modo==="chuva"?"mais chuva":km?"mais chamados "+unid():"mais chamados"}</span><span style="margin-left:8px"><i style="width:10px;height:10px;background:${off};vertical-align:-1px"></i> fora do filtro</span>`;
+  const semForma=bs.filter(b=>!b.g).length;$("mapNote").textContent=temGeo?("Clique num bairro para ver só ele."+(semForma?` ${semForma} bairros vieram sem contorno no arquivo e aparecem como bolinhas.`:"")):"Cada círculo é um bairro (o tamanho mostra os chamados). Com o arquivo real, o mapa mostra o contorno dos bairros. Clique para ver só um bairro.";
+  ligarTips(el,k=>{const i=+k,b=bs[i],p=A.porBairro[i];return `<div class="t">${esc(b.n)}</div>`+tipRow(zc(b.z),b.z,b.r||"")+tipRow("","Chamados",nf.format(p.c))+(b.area>0?tipRow("","Área",nf1.format(b.area)+" km²")+tipRow("","Chamados por km²",fmtD(dens(p.c,b.area))):"")+(b.p>0?tipRow("","População",nf.format(b.p))+tipRow("","Por 10 mil habitantes",fmtD(dens(p.c,b.p/1e4))):"")+(D.temTempo&&A.tb[i].f?tipRow("","Tempo médio de atendimento",nf.format(Math.round(A.tb[i].s/A.tb[i].f))+" dias"):"")+tipRow(css("--rain"),"Chuva média no mês",p.nch?nf.format(Math.round(p.ch/p.nch))+" mm":"sem dado");});
+  el.querySelectorAll("[data-b]").forEach(g=>{const f=()=>selBairro(+g.dataset.b);g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}});});
+}
+function selBairro(i){S.bairro=S.bairro===i?null:i;hideTip();atualizar();}
+
+// ---------- tabelas ----------
+function tabelas(A){
+  const km=porKm(),lin=A.porBairro.map((p,i)=>({i,...p,d:dens(p.c,denom(D.bairros[i]))})).filter(p=>p.n>0).map(p=>({...p,v:km?(isNaN(p.d)?-1:p.d):p.c})).sort((a,b)=>b.v-a.v);
+  const top=lin.slice(0,12),max=Math.max(1e-9,...top.map(p=>p.v));
+  $("tBairrosT").textContent=km?"Bairros com mais chamados "+unid():"Bairros com mais chamados";
+  $("nBairros").textContent=lin.length?`${Math.min(12,lin.length)} de ${lin.length} bairros`:"";
+  $("tBairros").innerHTML=`<thead><tr><th>Bairro</th><th class="hz">Zona</th><th class="n">Chamados</th>${km?`<th class="n">${S.medida==="hab"?"Por 10 mil hab.":"Por km²"}</th>`:""}<th class="n hz">Chuva média</th></tr></thead><tbody>`+
+    (top.length?top.map(p=>{const b=D.bairros[p.i];return `<tr class="click" tabindex="0" data-b="${p.i}"><td>${esc(b.n)}<span class="cellbar"><b style="width:${(Math.max(0,p.v)/max*100).toFixed(1)}%"></b></span></td><td class="hz"><span class="zdot" style="background:${zc(b.z)}"></span>${esc(b.z)}</td><td class="n">${nf.format(p.c)}</td>${km?`<td class="n">${fmtD(p.d)}</td>`:""}<td class="n hz">${p.nch?nf.format(Math.round(p.ch/p.nch))+" mm":"–"}</td></tr>`;}).join(""):`<tr><td colspan="5" class="empty">Nenhum bairro no filtro.</td></tr>`)+"</tbody>";
+  $("tBairros").querySelectorAll("tr[data-b]").forEach(tr=>{const f=()=>selBairro(+tr.dataset.b);tr.addEventListener("click",f);tr.addEventListener("keydown",e=>{if(e.key==="Enter"){f();}});});
+  const rs=D.ruas.map((r,i)=>({r,c:A.ruas[i]})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c),rt=rs.slice(0,12),rmax=Math.max(1,...rt.map(x=>x.c));
+  $("nRuas").textContent=rs.length?`${rt.length} de ${nf.format(rs.length)} ruas`:"";
+  $("tRuas").innerHTML=`<thead><tr><th>Rua</th><th>Bairro</th><th class="n">Chamados</th></tr></thead><tbody>`+
+    (rt.length?rt.map(x=>{const b=D.bairros[x.r.b];return `<tr><td>${esc(x.r.n)}<span class="cellbar"><b style="width:${(x.c/rmax*100).toFixed(1)}%"></b></span></td><td>${b?`<span class="zdot" style="background:${zc(b.z)}"></span>${esc(b.n)}`:"–"}</td><td class="n">${nf.format(x.c)}</td></tr>`;}).join(""):`<tr><td colspan="3" class="empty">Nenhuma rua com chamados no filtro.</td></tr>`)+"</tbody>";
+}
+
+function notaChuva(){const n=[];if(D.ultChuva>=0&&D.ultChuva<D.M-1)n.push(`Não há dado de chuva depois de ${mesLongo(D.meses[D.ultChuva])}: o Alerta Rio não tem registros a partir daí na base usada.`);if(D.suspeitas)n.push(`${nf.format(D.suspeitas)} medições acima de ${nf.format(LIMITE_CHUVA)} mm no mês foram ignoradas, porque quase certamente são erro do pluviômetro.`);$("notaChuva").textContent=n.join(" ");$("notaChuva").hidden=!n.length;}
+function tempo(A){
+  const sec=$("secTempo");sec.hidden=!D.temTempo;if(!D.temTempo)return;
+  $("tempoModoBox").hidden=!D.temDesfecho;for(const el of $("tempoModo").children)el.setAttribute("aria-pressed",S.tempo===el.dataset.t);
+  const so=S.tempo==="sol"&&D.temDesfecho,t=A.tt,md=t.f?t.s/t.f:NaN,p30=t.f?t.a/t.f*100:NaN;
+const fechTodos=D.temDesfecho?Object.values(A.dz).reduce((s,q)=>s+q.sol+q.prov+q.sem,0):t.f;const abertos=Math.max(0,A.tot-(so?fechTodos:t.f));
+  const mini=(k,v,d)=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`;
+  $("tempoKpis").innerHTML=mini(so?"Tempo médio até a poda":"Tempo médio até fechar",isNaN(md)?"–":nf.format(Math.round(md))+" dias",so?"só chamados fechados com solução":"entre a abertura e o fechamento")+mini(so?"Podados em até 30 dias":"Fechados em até 30 dias",isNaN(p30)?"–":nf1.format(p30)+"%",so?"dos fechados com solução":"dos chamados fechados")+mini("Sem data de fechamento",A.tot?nf1.format(abertos/A.tot*100)+"%":"–",`${nf.format(abertos)} chamados`);
+  const el=$("cTempoZona"),W=Math.max(300,el.clientWidth),zs=D.zonas,rh=34,H=zs.length*rh+4,ml=96,mr=150;
+  const v=z=>{const q=A.tz[z];return q&&q.f?q.s/q.f:NaN;},max=Math.max(1,...zs.map(z=>v(z)||0));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Tempo médio de atendimento por zona">`;
+  zs.forEach((z,i)=>{const x=v(z),yy=i*rh+6,w=isNaN(x)?0:(W-ml-mr)*x/max,q=A.tz[z];
+    s+=`<g class="hit" tabindex="0" data-tip="${esc(z)}"><rect x="0" y="${yy-4}" width="${W}" height="${rh}" fill="transparent"/><text class="lbl" x="0" y="${yy+15}" style="font-size:14px">${esc(z)}</text><rect x="${ml}" y="${yy+2}" width="${W-ml-mr}" height="18" rx="4" fill="${css("--off")}"/>`;
+    if(w>0)s+=`<rect class="mk" x="${ml}" y="${yy+2}" width="${Math.max(4,w)}" height="18" rx="4" fill="${zc(z)}"/>`;
+    s+=`<text class="val" x="${W-mr+8}" y="${yy+15}">${isNaN(x)?"–":nf.format(Math.round(x))+" dias"}</text><text x="${W-4}" y="${yy+15}" text-anchor="end">${q&&q.f?nf.format(Math.round(q.a/q.f*100))+"% ≤30d":""}</text></g>`;});
+  el.innerHTML=s+"</svg>";
+  ligarTips(el,z=>{const q=A.tz[z]||{f:0,s:0,a:0};return `<div class="t">${esc(z)}</div>`+tipRow(zc(z),"Tempo médio",q.f?nf1.format(q.s/q.f)+" dias":"–")+tipRow("","Fechados em até 30 dias",q.f?nf1.format(q.a/q.f*100)+"%":"–")+tipRow("","Chamados fechados",nf.format(q.f));});
+  const MIN=30,lin=A.tb.map((q,i)=>({i,...q,m:q.f?q.s/q.f:NaN})).filter(q=>q.f>=MIN).sort((a,b)=>b.m-a.m),top=lin.slice(0,10),mx=Math.max(1,...top.map(q=>q.m));
+  $("nTempo").textContent=lin.length?`10 mais lentos de ${lin.length} bairros com pelo menos ${MIN} chamados fechados`:"";
+  $("tTempo").innerHTML=`<thead><tr><th>Bairro</th><th class="hz">Zona</th><th class="n">Tempo médio</th><th class="n">Até 30 dias</th></tr></thead><tbody>`+(top.length?top.map(q=>{const b=D.bairros[q.i];return `<tr class="click" tabindex="0" data-b="${q.i}"><td>${esc(b.n)}<span class="cellbar"><b style="width:${(q.m/mx*100).toFixed(1)}%"></b></span></td><td class="hz"><span class="zdot" style="background:${zc(b.z)}"></span>${esc(b.z)}</td><td class="n">${nf.format(Math.round(q.m))} dias</td><td class="n">${nf.format(Math.round(q.a/q.f*100))}%</td></tr>`;}).join(""):`<tr><td colspan="4" class="empty">Poucos chamados fechados no filtro.</td></tr>`)+"</tbody>";
+  desfecho(A);
+  $("tTempo").querySelectorAll("tr[data-b]").forEach(tr=>{const f=()=>selBairro(+tr.dataset.b);tr.addEventListener("click",f);tr.addEventListener("keydown",e=>{if(e.key==="Enter")f();});});
+}
+function desfecho(A){
+  const box=$("boxDesfecho");box.hidden=!D.temDesfecho;$("secDesf").hidden=!D.temDesfecho;if(!D.temDesfecho)return;
+  resumoDesfecho(A);
+  const cats=[["sol","Podado (fechado com solução)","--accent"],["prov","Fechado com providências","--ramp-mid"],["sem","Fechado sem poda","--muted"],["ab","Ainda aberto","--off"]];
+  $("legDesfecho").innerHTML=cats.map(c=>`<span><i style="background:${css(c[2])}${c[0]==="ab"?";outline:1px solid "+css("--axis"):""}"></i>${esc(c[1])}</span>`).join("");
+  const el=$("cDesfecho"),W=Math.max(300,el.clientWidth),zs=D.zonas.filter(z=>A.dz[z]&&A.dz[z].t),rh=34,H=Math.max(1,zs.length)*rh+4,ml=96,mr=8,iw=W-ml-mr;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Como terminam os chamados, por zona">`;
+  zs.forEach((z,i)=>{const q=A.dz[z],v={sol:q.sol,prov:q.prov,sem:q.sem,ab:Math.max(0,q.t-q.sol-q.prov-q.sem)},yy=i*rh+6;let x=ml;
+    s+=`<g class="hit" tabindex="0" data-tip="${esc(z)}"><rect x="0" y="${yy-4}" width="${W}" height="${rh}" fill="transparent"/><text class="lbl" x="0" y="${yy+15}" style="font-size:14px">${esc(z)}</text>`;
+    cats.forEach(([k,,cv])=>{const w=iw*v[k]/q.t;if(w<=0)return;s+=`<rect class="mk" x="${x}" y="${yy+2}" width="${Math.max(0,w-2)}" height="18" fill="${css(cv)}"/>`;if(w>34&&k!=="ab")s+=`<text x="${x+w/2-1}" y="${yy+15}" text-anchor="middle" style="fill:${k==="sol"?css("--accent-ink"):css("--ink")};font-size:11px;font-weight:600">${Math.round(v[k]/q.t*100)}%</text>`;x+=w;});
+    s+=`</g>`;});
+  el.innerHTML=s+"</svg>";
+  ligarTips(el,z=>{const q=A.dz[z],ab=Math.max(0,q.t-q.sol-q.prov-q.sem),p=v=>nf.format(v)+" ("+nf1.format(v/q.t*100)+"%)";return `<div class="t">${esc(z)}</div>`+tipRow(css("--accent"),"Podado",p(q.sol))+tipRow(css("--ramp-mid"),"Com providências",p(q.prov))+tipRow(css("--muted"),"Fechado sem poda",p(q.sem))+tipRow(css("--axis"),"Ainda aberto",p(ab));});
+}
+const CATS_D=[["sol","Terminaram em poda","--accent","fechado com solução"],["prov","Fechados com providências","--ramp-mid","medida sem poda registrada"],["sem","Fechados sem poda","--muted","sem possibilidade de atendimento e outros"],["ab","Ainda abertos","--off","pendentes ou em andamento"]];
+// arredonda porcentagens para somarem exatamente 100
+function cem(vs){const t=vs.reduce((s,v)=>s+v,0);if(!t)return vs.map(()=>0);const r=vs.map(v=>v/t*100),f=r.map(Math.floor);let falta=100-f.reduce((s,v)=>s+v,0);r.map((v,i)=>[v-f[i],i]).sort((x,y)=>y[0]-x[0]).forEach(([,i])=>{if(falta>0){f[i]++;falta--;}});return f;}
+function resumoDesfecho(A){
+  const q={t:0,sol:0,prov:0,sem:0};for(const z in A.dz)for(const k in q)q[k]+=A.dz[z][k];
+  const v={sol:q.sol,prov:q.prov,sem:q.sem,ab:Math.max(0,q.t-q.sol-q.prov-q.sem)},ks=CATS_D.map(c=>c[0]),p=cem(ks.map(k=>v[k])),P={};ks.forEach((k,i)=>P[k]=p[i]);
+  const fech=q.sol+q.prov+q.sem;
+  if(!q.t){$("desfFrase").textContent="Nenhum chamado no filtro.";$("desfFrase2").textContent="";$("desfKpis").innerHTML="";$("cDesfTotal").innerHTML="";}
+  else{
+    $("desfFrase").innerHTML=`De cada 100 chamados, <b>${P.sol} terminaram em poda</b>, ${P.sem} foram fechados sem poda, ${P.prov} foram fechados com providências e ${P.ab} ainda estão abertos.`;
+    const razao=q.sem?q.sol/q.sem:NaN;
+    $("desfFrase2").textContent=(fech?`Olhando só os chamados que já foram fechados, ${nf.format(Math.round(q.sol/fech*100))}% viraram poda (${nf.format(q.sol)} de ${nf.format(fech)}).`:"")+(isNaN(razao)?"":` Para cada chamado fechado sem poda, ${nf1.format(razao)} foram podados.`);
+    $("desfKpis").innerHTML=CATS_D.map(([k,n,cv,d])=>`<div class="kpi"><div class="k"><span class="sw" style="background:${css(cv)}${k==="ab"?";outline:1px solid "+css("--axis"):""}"></span>${esc(n)}</div><div class="v">${P[k]}%</div><div class="d">${nf.format(v[k])} chamados · ${esc(d)}</div></div>`).join("");
+    const el=$("cDesfTotal"),W=Math.max(300,el.clientWidth),H=40;let x=0,s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Como terminam os chamados no filtro">`;
+    CATS_D.forEach(([k,n,cv])=>{const w=W*v[k]/q.t;if(w<=0)return;s+=`<g class="hit" tabindex="0" data-tip="${k}"><rect class="mk" x="${x}" y="4" width="${Math.max(0,w-2)}" height="30" rx="3" fill="${css(cv)}"/>`;if(w>40)s+=`<text x="${x+w/2-1}" y="24" text-anchor="middle" style="fill:${k==="sol"?css("--accent-ink"):css("--ink")};font-size:13px;font-weight:700">${P[k]}%</text>`;s+=`</g>`;x+=w;});
+    el.innerHTML=s+"</svg>";
+    ligarTips(el,k=>{const c=CATS_D.find(c=>c[0]===k);return `<div class="t">${esc(c[1])}</div>`+tipRow(css(c[2]),"Chamados",nf.format(v[k]))+tipRow("","Do total",nf1.format(v[k]/q.t*100)+"%");});
+  }
+  // bairros com menor parcela podada
+  const MIN=100,lin=A.db.map((r,i)=>({i,...r})).filter(r=>r.t>=MIN).map(r=>({...r,ps:r.sol/r.t*100,pn:r.sem/r.t*100,pa:Math.max(0,r.t-r.sol-r.prov-r.sem)/r.t*100})).sort((a,b)=>a.ps-b.ps),top=lin.slice(0,10);
+  $("nDesfB").textContent=lin.length?`10 menores de ${lin.length} bairros com pelo menos ${MIN} chamados no filtro`:"";
+  $("tDesfB").innerHTML=`<thead><tr><th>Bairro</th><th class="hz">Zona</th><th class="n">Viraram poda</th><th class="n">Fechados sem poda</th><th class="n">Abertos</th></tr></thead><tbody>`+(top.length?top.map(r=>{const b=D.bairros[r.i];return `<tr class="click" tabindex="0" data-b="${r.i}"><td>${esc(b.n)}<span class="cellbar"><b style="width:${r.ps.toFixed(1)}%"></b></span></td><td class="hz"><span class="zdot" style="background:${zc(b.z)}"></span>${esc(b.z)}</td><td class="n">${nf.format(Math.round(r.ps))}%</td><td class="n">${nf.format(Math.round(r.pn))}%</td><td class="n">${nf.format(Math.round(r.pa))}%</td></tr>`;}).join(""):`<tr><td colspan="5" class="empty">Poucos chamados no filtro.</td></tr>`)+"</tbody>";
+  $("tDesfB").querySelectorAll("tr[data-b]").forEach(tr=>{const f=()=>selBairro(+tr.dataset.b);tr.addEventListener("click",f);tr.addEventListener("keydown",e=>{if(e.key==="Enter")f();});});
+  // detalhe do "sem poda" pelos status (base toda)
+  const st=D.raw.status;if(st){const semP=Object.entries(st).filter(([n])=>/^(fechado|sem poss|n[aã]o const|cancel)/i.test(n)&&!/com solu|provid/i.test(n)).sort((a,b)=>b[1]-a[1]);const tot=semP.reduce((s,x)=>s+x[1],0);
+    $("desfStatus").textContent=semP.length?`Na base exportada inteira (todos os subtipos, sem filtros), os ${nf.format(tot)} fechados sem poda se dividem assim: `+semP.map(([n,c])=>`${n} ${nf.format(c)}`).join(", ")+`. "Fechados com providências" quer dizer que a COMLURB fechou o chamado dizendo que tomou alguma medida, mas sem registrar poda e sem justificativa (o campo vem vazio). Cerca de 3 em cada 4 desses chamados passaram pela Ouvidoria da COMLURB, o canal de reclamação.`:"";}
+}
+function render(){aplicarSubtipo();notaChuva();const A=agregar();tempo(A);kpis(A);serie(A);porZona(A);faixas(A);mapa(A);tabelas(A);}
+function atualizar(){sincronizar();render();}
+
+// ---------- eventos ----------
+$("mesA").addEventListener("change",e=>{S.a=+e.target.value;if(S.a>S.b)S.b=S.a;atualizar();});
+$("mesB").addEventListener("change",e=>{S.b=+e.target.value;if(S.b<S.a)S.a=S.b;atualizar();});
+$("presets").addEventListener("click",e=>{const p=e.target.dataset.p;if(!p)return;const l=D.M-1;if(p==="all"){S.a=0;S.b=l;}else if(p==="12"){S.a=Math.max(0,l-11);S.b=l;}else{const a=anoCheio();if(a){S.a=a[0];S.b=a[1];}}atualizar();});
+$("zonas").addEventListener("click",e=>{const c=e.target.closest("[data-z]");if(!c)return;const z=c.dataset.z;if(S.zonas.has(z)){if(S.zonas.size>1)S.zonas.delete(z);}else S.zonas.add(z);if(S.bairro!=null&&!S.zonas.has(D.bairros[S.bairro].z))S.bairro=null;atualizar();});
+$("chuvas").addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(!c)return;S.chuva=c.dataset.c;atualizar();});
+$("subtipo").addEventListener("change",e=>{S.sub=e.target.value;atualizar();});
+$("regiao").addEventListener("change",e=>{S.regiao=e.target.value;S.bairro=null;atualizar();});
+$("bairroChip").addEventListener("click",()=>{S.bairro=null;atualizar();});
+$("tempoModo").addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;S.tempo=t;atualizar();});
+$("medida").addEventListener("click",e=>{const k=e.target.dataset.k;if(!k)return;S.medida=k;atualizar();});
+$("mapMode").addEventListener("click",e=>{const m=e.target.dataset.m;if(!m)return;S.mapa=m;atualizar();});
+$("limpar").addEventListener("click",()=>{S=estadoInicial();atualizar();});
+$("btnFile").addEventListener("click",()=>$("file").click());
+$("btnSample").addEventListener("click",()=>carregar(SAMPLE));
+function lerArquivo(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{carregar(JSON.parse(r.result),f.name);}catch(err){const bm=$("bannerMsg");bm.textContent="Não consegui abrir "+f.name+": "+err.message+" Confira se é o painel_poda.json gerado pela célula do Colab.";$("banner").classList.remove("real");}};r.readAsText(f);}
+$("file").addEventListener("change",e=>{lerArquivo(e.target.files[0]);e.target.value="";});
+const app=$("app");
+app.addEventListener("dragover",e=>{e.preventDefault();app.classList.add("drop");});
+app.addEventListener("dragleave",e=>{if(e.target===app)app.classList.remove("drop");});
+app.addEventListener("drop",e=>{e.preventDefault();app.classList.remove("drop");lerArquivo(e.dataTransfer.files[0]);});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>D&&render(),120);});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{D&&(montarControles(),render());});
+new MutationObserver(()=>{D&&(montarControles(),render());}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+carregar(window.__DADOS__||SAMPLE);
+})();
+</script>
+
+<site-rodape largura="1240" margem="16"></site-rodape>
+</body></html>

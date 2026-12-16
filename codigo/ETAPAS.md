@@ -672,3 +672,34 @@ Insere o ranking (com as áreas), o mapa e a comparação por área × por CEP n
 - **Lê:** rank_data.json, cell_quedas.json, area_bt.json, pagina/onde_podar_agora_modelo.html
 - **Grava:** onde_podar_agora_artefato.html, site/index.html, site/barra.js (barra do topo, copiada de pagina/barra_do_site.js), site/dados/*.csv (saidas)
 - **Usado em:** Página e site.
+
+## K — Qualidade dos dados
+
+### [K01 · Relatório de qualidade e duplicados](etapas/K01_qualidade_e_duplicados.py)
+*principal*
+
+Mede duplicados, campos vazios, validade de datas, coordenadas e endereços, e valores atípicos da base do 1746. Mede também o efeito de contar endereços distintos e tirar a Ouvidoria na nota por CEP, hoje e no teste no passado. Foi daí que veio a contagem que a nota usa (`_contagem.py`).
+
+- **Lê:** 4 partes dos chamados (dados_entrada); cepg.pkl (J02), se existir
+- **Grava:** qualidade_resumo.json, qualidade_chamados_marcados.csv, qualidade_mensal.csv (saidas)
+- **Usado em:** Relatório de qualidade dos dados do 1746.
+
+## P — Páginas do site
+
+### [P01 · Página "Picos de chamados por CEP"](etapas/P01_pagina_picos.py)
+*principal*
+
+Junta os resultados das etapas B a G no bloco de dados da página e grava picos-de-chamados.html a partir do modelo em pagina/picos_modelo.html, com o total de chamados e as datas do dia.
+
+- **Lê:** data.json, alerta.json, model_clima.json, q1_out.json, q2_summ.json, q2_map.json, q2_now.json, q7_out.json, t2_res.json, t3_terc.json, t3_bairro.json, clima.pkl, cityday2.pkl, pagina/picos_modelo.html
+- **Grava:** site/picos-de-chamados.html (saidas)
+- **Usado em:** Site (aba Picos de chamados).
+
+### [P02 · Página "Painel 1746"](etapas/P02_pagina_painel.py)
+*principal*
+
+Refaz os dados do Painel 1746 (painel do José Salgado) com os chamados de poda desde 2021: contas por bairro, mês, subtipo e rua, com as mesmas regras do painel original (conferidas contra ele nos meses em comum). A chuva por bairro é a do painel original, até dez/2024.
+
+- **Lê:** painel_chamados.csv.gz, bairros_id.csv, logradouros_id.csv (dados_entrada, gravados pela atualização diária), pagina/painel_modelo.html, pagina/painel_bairros.json, pagina/painel_chuva.json, pagina/painel_subtipos.json
+- **Grava:** site/painel-1746.html (saidas)
+- **Usado em:** Site (aba Painel 1746).

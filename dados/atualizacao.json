@@ -1,0 +1,14 @@
+{
+ "dados_ate": "2026-09-20",
+ "gerado_em": "2026-12-16 15:45",
+ "chamados_coletados": 169816,
+ "chamados_analise": 169816,
+ "chamados_painel": null,
+ "contagem": "enderecos_servico",
+ "local_dos_chamados": {
+  "base_original": 169816
+ },
+ "dias_sem_clima": [],
+ "fonte": "arquivos locais",
+ "observacao": "Primeira versão com a contagem corrigida, gerada com a base local até 20/09/2026. O Painel 1746 segue como publicado até a primeira coleta do BigQuery."
+}
