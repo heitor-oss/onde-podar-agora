@@ -130,9 +130,11 @@ class Enriquecedor:
         """Devolve df com as colunas de enriquecimento e a coluna 'origem_local'."""
         df = df.drop(columns=[c for c in COLS_ENR if c in df.columns]).copy()
         out = pd.DataFrame(index=df.index, columns=COLS_ENR + ['origem_local'], dtype=object)
-        conhecidos = df.id_chamado.isin(self.cham.index).to_numpy()
+        # no BigQuery o id_chamado vem como texto; na referência, como número
+        ids = pd.to_numeric(df.id_chamado, errors='coerce')
+        conhecidos = ids.isin(self.cham.index).to_numpy()
         if conhecidos.any():
-            ref = self.cham.loc[df.id_chamado[conhecidos]]
+            ref = self.cham.loc[ids[conhecidos].astype('int64')]
             for c in COLS_ENR:
                 out.loc[conhecidos, c] = ref[c].to_numpy(dtype=object)
             out.loc[conhecidos, 'origem_local'] = 'base_original'
