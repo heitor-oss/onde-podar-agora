@@ -98,8 +98,9 @@ for i, lg in enumerate(top):
     rm += [[i, int(m), int(c), int(sb)] for (m, sb), c in x.groupby(['m', 'sb']).size().items()]
 
 dados = dict(versao=4, subtipos=subtipos, bms=bms_l, status={k: int(v) for k, v in df.status.value_counts().items()},
-             exemplo=False, fonte=f'1746 (datario), chamados de poda de 2021-01 a {meses[-1]}, sem duplicados; chuva do Alerta Rio',
-             gerado_em=str(pd.Timestamp(DATA_FIM).date()), meses=meses, bairros=bairros, bm=bm_l, ruas=ruas, rm=rm)
+             exemplo=False, fonte=('Base pública do 1746 (data.rio), atualizada todo dia: chamados de poda de jan/2021 até '
+                                   f'{pd.Timestamp(DATA_FIM):%d/%m/%Y}, sem duplicados; chuva dos pluviômetros do Alerta Rio até dez/2024'),
+             gerado_em=None, meses=meses, bairros=bairros, bm=bm_l, ruas=ruas, rm=rm)
 txt = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 pagina = open(os.path.join(PG, 'painel_modelo.html'), encoding='utf-8').read().replace('window.__DADOS__=__DADOS__;', 'window.__DADOS__=' + txt + ';')
 os.makedirs(os.path.join(SAIDAS, 'site'), exist_ok=True)

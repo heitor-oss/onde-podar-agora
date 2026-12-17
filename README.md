@@ -1,6 +1,10 @@
 # Onde podar agora — Rio de Janeiro
 
-Onde a poda de árvores é mais urgente no Rio, por que, e o que pode acontecer se não podar. Feito a partir dos chamados abertos da Central 1746, desde set/2022, e atualizado todo dia.
+[![Atualização diária](https://github.com/heitor-oss/onde-podar-agora/actions/workflows/atualizar-site.yml/badge.svg)](https://github.com/heitor-oss/onde-podar-agora/actions/workflows/atualizar-site.yml)
+
+Onde a poda de árvores é mais urgente no Rio, por que, e o que pode acontecer se não podar. Feito a partir dos chamados abertos da Central 1746, desde set/2022.
+
+> **O site é atualizado sozinho todo dia.** Toda manhã ele baixa os chamados novos do 1746 na base pública da Prefeitura e recalcula as notas, a lista de prioridades, os gráficos e o painel. Até que dia vão os dados aparece no topo de cada página e em [`dados/atualizacao.json`](dados/atualizacao.json). [Como funciona](#atualização-diária).
 
 Análise exploratória do projeto de extensão *Ciência de Dados para Cidades Inteligentes* (UFRJ). Não é um dado oficial da Prefeitura, da COMLURB nem da Light.
 
@@ -10,11 +14,12 @@ Análise exploratória do projeto de extensão *Ciência de Dados para Cidades I
 
 | | |
 |---|---|
-| **[Site: Onde podar agora](https://heitor-oss.github.io/onde-podar-agora/)** | Os lugares prioritários, o motivo de cada um, o risco de não podar, mapa de risco e a lista completa de 9.848 CEPs, vistos um a um ou agrupados em áreas de 150 m. Feito para gestores. |
-| **[Site: Painel 1746](https://heitor-oss.github.io/onde-podar-agora/painel-1746.html)** | Os chamados de poda do 1746 por bairro e por mês (2021 a 2025), ao lado da chuva dos pluviômetros do Alerta Rio. Filtros por período, tipo de chamado, zona, região, chuva e medida (total, por km² ou por habitante); mapa por bairro, rankings de bairros e ruas, quanto dos chamados vira poda e quanto tempo leva. |
+| **[Site: Onde podar agora](https://heitor-oss.github.io/onde-podar-agora/)** | Atualizado todo dia. Os lugares prioritários, o motivo de cada um, o risco de não podar, mapa de risco e a lista completa de CEPs, vistos um a um ou agrupados em áreas de 150 m. Feito para gestores. |
+| **[Site: Painel 1746](https://heitor-oss.github.io/onde-podar-agora/painel-1746.html)** | Atualizado todo dia. Os chamados de poda do 1746 por bairro e por mês, de 2021 até a semana atual, ao lado da chuva dos pluviômetros do Alerta Rio. Filtros por período, tipo de chamado, zona, região, chuva e medida (total, por km² ou por habitante); mapa por bairro, rankings de bairros e ruas, quanto dos chamados vira poda e quanto tempo leva. |
 | **[Vídeo de apresentação](https://heitor-oss.github.io/onde-podar-agora/video.html)** | Em menos de 3 minutos, o que o site mostra e como usar, com narração e legendas. |
-| **[Outras análises](#outras-análises)** | Picos de chamados por CEP: quando e onde as árvores da cidade viram emergência. Também no site, como terceira aba. |
-| **[Código da análise](codigo/)** | As 71 etapas em Python que vão dos CSVs do 1746 até o site: limpeza, modelos, validação. Comece pelo **[guia do código](codigo/README.md)**. |
+| **[Outras análises](#outras-análises)** | Picos de chamados por CEP: quando e onde as árvores da cidade viram emergência. Também no site, como terceira aba, atualizada todo dia. |
+| **[Atualização diária](#atualização-diária)** | Como o site se atualiza sozinho todo dia, e o [histórico das atualizações](https://github.com/heitor-oss/onde-podar-agora/actions/workflows/atualizar-site.yml). |
+| **[Código da análise](codigo/)** | As 74 etapas em Python que vão dos CSVs do 1746 até o site: limpeza, modelos, validação. Comece pelo **[guia do código](codigo/README.md)**. |
 | **[Documento: aprendizado de máquina no projeto](docs/aprendizado_de_maquina.md)** | Explicação didática dos três modelos usados, de como foram testados e do quanto dá para confiar neles. |
 | **[Dados](dados/)** | O ranking completo por CEP, o ranking por área de 150 m e as quedas de árvore no verão por quadrado de 1 km, em CSV. |
 
@@ -43,7 +48,14 @@ Em 12 a 25 minutos, o site e as planilhas aparecem em `codigo/saidas/`. O **[gui
 
 ## Atualização diária
 
-O site se atualiza sozinho todo dia de manhã. O GitHub baixa os chamados novos do 1746 na base pública da Prefeitura, refaz as notas e as análises e publica as três abas. A fonte chega com uns 2 dias de atraso. Até que dia vão os dados aparece no rodapé de cada página e em [`dados/atualizacao.json`](dados/atualizacao.json).
+O site se atualiza sozinho todo dia, por volta das 6h20 (horário de Brasília). Ninguém precisa rodar nada: o próprio GitHub faz isto ([histórico das atualizações](https://github.com/heitor-oss/onde-podar-agora/actions/workflows/atualizar-site.yml)):
+
+1. **Baixa os chamados** de manejo arbóreo e de poda do 1746 desde 2021, da base pública da Prefeitura no BigQuery (`datario.adm_central_atendimento_1746.chamado`), e a chuva e o vento do dia (Open-Meteo).
+2. **Completa o local** dos chamados novos: CEP, setor censitário e coordenada, a partir do endereço.
+3. **Refaz a análise inteira**: notas dos CEPs e das áreas de 150 m, mapa de risco, picos de chamados e o Painel 1746.
+4. **Publica** as três abas e as planilhas de [`dados/`](dados/), com um commit "Atualização diária: dados até …".
+
+A base da Prefeitura chega com cerca de 2 dias de atraso, então os dados vão até anteontem. Até que dia vão os dados e a hora da última atualização aparecem no topo e no rodapé de cada página, e em [`dados/atualizacao.json`](dados/atualizacao.json). O que **não** muda todo dia são os números de validação citados no texto (os testes no passado, com datas de corte fixas) e a chuva do Painel 1746, que vai até dez/2024.
 
 Desde dez/2026, a nota conta cada endereço uma vez e deixa de fora os registros da Ouvidoria, como recomendou o relatório de qualidade dos dados. Como funciona e como configurar: [`codigo/atualizacao/README.md`](codigo/atualizacao/README.md).
 
