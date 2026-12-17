@@ -102,7 +102,7 @@ python rodar_tudo.py --site      # só o que as páginas usam (pula K01)
 
 Duas variáveis mudam o que é rodado:
 - `PODA_DATA_FIM` — último dia dos dados (padrão `2026-09-20`, o da análise original). A atualização diária põe aqui o último dia com chamados.
-- `PODA_CONTAGEM` — como a nota conta os chamados: `enderecos_servico` (padrão: cada endereço uma vez, sem Ouvidoria) ou `chamados` (a contagem da primeira versão, que reproduz o site de set/2026).
+- `PODA_CONTAGEM` — como a nota conta os chamados: `enderecos_servico` (padrão: cada número da rua uma vez, sem Ouvidoria) ou `chamados` (a contagem da primeira versão, que reproduz o site de set/2026).
 
 ---
 

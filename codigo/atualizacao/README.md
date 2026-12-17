@@ -4,7 +4,7 @@ Todo dia, às 6h17 de Brasília, o GitHub roda a atualização do site sozinho. 
 
 1. **Coleta.** Baixa os chamados de manejo arbóreo e de poda da base pública do 1746 no BigQuery da Prefeitura (`datario.adm_central_atendimento_1746.chamado`), desde jan/2021. Junto vêm os cadastros de bairros e ruas do data.rio e, do Open-Meteo, a chuva e o vento dos dias novos.
 2. **Enriquecimento.** Completa cada chamado novo com coordenada, CEP e setor censitário (detalhes abaixo).
-3. **Etapas.** Roda todas as etapas do pacote (`codigo/rodar_tudo.py --site`), com a data do último chamado como data de referência. A nota usa a contagem corrigida pelo relatório de qualidade: cada endereço conta uma vez, e os registros da Ouvidoria ficam de fora.
+3. **Etapas.** Roda todas as etapas do pacote (`codigo/rodar_tudo.py --site`), com a data do último chamado como data de referência. A nota usa a contagem corrigida pelo relatório de qualidade: cada número da rua conta uma vez, e os registros da Ouvidoria ficam de fora.
 4. **Publicação.** Grava as três páginas na raiz do repositório e faz o commit "Atualização diária: dados até …". O GitHub Pages publica em seguida.
 
 A fonte chega com uns 2 dias de atraso, então o site mostra os chamados até 2 dias atrás. O arquivo [`dados/atualizacao.json`](../../dados/atualizacao.json) registra cada atualização: até que dia vão os dados, quantos chamados entraram e como cada chamado novo foi localizado.

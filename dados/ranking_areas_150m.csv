@@ -1,4 +1,4 @@
-﻿posicao,area_150m,cep_de_maior_nota,logradouro_ref,bairro,zona,n_ceps,prioridade_soma_das_notas,maior_nota,acao_sugerida,enderecos_poda_aberta_comlurb,enderecos_travados_light,enderecos_risco_queda_remocao_12m,enderecos_queda_12m,ceps,lat,lon
+﻿posicao,area_150m,cep_de_maior_nota,logradouro_ref,bairro,zona,n_ceps,prioridade_soma_das_notas,maior_nota,acao_sugerida,numeros_rua_poda_aberta_comlurb,numeros_rua_travados_light,numeros_rua_risco_queda_remocao_12m,numeros_rua_queda_12m,ceps,lat,lon
 1,0,20510-390,Rua Mário Barreto,Tijuca,Tijuca/Grande Tijuca,5,356.4,84.0,COMLURB + Light,8,40,18,6,20510-390 20510-260 20510-100 20510-130 21043-520,-22.92846,-43.24338
 2,1,20550-959,Avenida Heitor Beltrão,Tijuca,Tijuca/Grande Tijuca,6,330.4,80.5,COMLURB + Light,10,26,18,6,20550-959 20550-045 20550-050 20550-090 20550-100 20550-110,-22.9224,-43.227717
 3,2,20541-152,Rua Ladislau Neto,Andaraí,Tijuca/Grande Tijuca,5,305.8,96.6,COMLURB + Light,6,32,28,8,20541-152 20541-155 20541-110 20970-060 20541-158,-22.92302,-43.2445

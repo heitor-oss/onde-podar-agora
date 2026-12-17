@@ -22,7 +22,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comum import *   # caminhos das pastas e arquivos; passa a trabalhar na pasta trabalho/
 from _contagem import CONTAGEM
-CONT = (['enderecos_poda_aberta_comlurb', 'enderecos_travados_light', 'enderecos_risco_queda_remocao_12m', 'enderecos_queda_12m'] if 'enderecos' in CONTAGEM
+CONT = (['numeros_rua_poda_aberta_comlurb', 'numeros_rua_travados_light', 'numeros_rua_risco_queda_remocao_12m', 'numeros_rua_queda_12m'] if 'enderecos' in CONTAGEM
         else ['poda_aberta_comlurb', 'pedidos_travados_light', 'risco_queda_remocao_12m', 'quedas_12m'])
 
 import json, heapq, pickle

@@ -2,7 +2,7 @@
 Como os chamados são contados nos sinais da nota por CEP (J02 hoje; J07 e J11 nas datas passadas).
 
 PODA_CONTAGEM (variável de ambiente):
-    enderecos_servico  (padrão) cada endereço conta uma vez por sinal, e só entram pedidos de
+    enderecos_servico  (padrão) cada número da rua (endereço) conta uma vez por sinal, e só entram pedidos de
                        serviço e quedas do COR: registros da Ouvidoria (reclamação, crítica,
                        informação, elogio, sugestão) ficam de fora. É a correção recomendada pelo
                        relatório de qualidade (K01): acerta o mesmo no passado e evita contar a

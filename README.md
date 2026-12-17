@@ -57,7 +57,7 @@ O site se atualiza sozinho todo dia, por volta das 6h20 (horário de Brasília).
 
 A base da Prefeitura chega com cerca de 2 dias de atraso, então os dados vão até anteontem. Até que dia vão os dados e a hora da última atualização aparecem no topo e no rodapé de cada página, e em [`dados/atualizacao.json`](dados/atualizacao.json). O que **não** muda todo dia são os números de validação citados no texto (os testes no passado, com datas de corte fixas) e a chuva do Painel 1746, que vai até dez/2024.
 
-Desde dez/2026, a nota conta cada endereço uma vez e deixa de fora os registros da Ouvidoria, como recomendou o relatório de qualidade dos dados. Como funciona e como configurar: [`codigo/atualizacao/README.md`](codigo/atualizacao/README.md).
+Desde dez/2026, a nota conta cada número da rua uma vez e deixa de fora os registros da Ouvidoria, como recomendou o relatório de qualidade dos dados. Como funciona e como configurar: [`codigo/atualizacao/README.md`](codigo/atualizacao/README.md).
 
 ## O que o site mostra
 
@@ -79,15 +79,15 @@ Cada CEP recebe uma nota de 0 a 100, soma de cinco sinais, cada um de 0 a 1 mult
 
 | Sinal | Peso sugerido | Parte cheia com |
 |---|---|---|
-| Risco recente: endereços com avaliação de risco, remoção ou árvore caída em 12 meses (queda conta em dobro) | 25 | 12 endereços |
-| Poda aberta com a COMLURB (Aberto ou Em Andamento, até 2 anos) | 15 | 8 endereços |
-| Travado na Light (status Pendente) | 40 | 12 endereços |
+| Risco recente: números da rua com avaliação de risco, remoção ou árvore caída em 12 meses (queda conta em dobro) | 25 | 12 números |
+| Poda aberta com a COMLURB (Aberto ou Em Andamento, até 2 anos) | 15 | 8 números |
+| Travado na Light (status Pendente) | 40 | 12 números |
 | Previsão de novo pedido travado na Light em 12 meses (modelo de gradient boosting por trecho de rua) | 10 | 55% de chance |
 | Tempo de espera do pedido de poda mais antigo | 10 | 1 ano |
 
 Os pesos foram escolhidos com os dados: testamos combinações com o que se sabia em julho de 2024 e ficamos com a que mais acertou o ano seguinte.
 
-Nos sinais de contagem, cada endereço conta uma vez, mesmo com vários chamados, e só entram pedidos de serviço: os registros da Ouvidoria (reclamação, crítica, informação, elogio, sugestão) ficam de fora. Cada endereço a mais vale um pouco menos que o anterior: parte = log(1 + n) / log(1 + teto). Essa contagem vem do relatório de qualidade dos dados (dez/2026); a primeira versão contava chamados.
+Nos sinais de contagem, contamos os números da rua com pedido dentro do CEP: cada número conta uma vez, mesmo com vários chamados (sem número, vale o ponto exato do chamado). Só entram pedidos de serviço: os registros da Ouvidoria (reclamação, crítica, informação, elogio, sugestão) ficam de fora. Cada número a mais vale um pouco menos que o anterior: parte = log(1 + n) / log(1 + teto). Essa contagem vem do relatório de qualidade dos dados (dez/2026); a primeira versão contava chamados.
 
 ## Validação
 
@@ -135,7 +135,7 @@ Com o mesmo número de destinos, as áreas pegam mais problemas, porque cada uma
 
 No mapa de risco, usando o histórico até nov/2025, os 10% de quadrados com mais quedas concentraram 32% das quedas do verão 2025–26.
 
-Testado e descartado (não melhorou o acerto): vizinhança de 150–300 m, quedas em verões anteriores no quadrado de 1 km, cobertura de árvores do setor, contagem por endereço, pedidos fechados como "não há previsão", os 3.901 pedidos fechados em massa em out/2025 e um modelo de aprendizado de máquina no lugar da soma com pesos.
+Testado e descartado (não melhorou o acerto): vizinhança de 150–300 m, quedas em verões anteriores no quadrado de 1 km, cobertura de árvores do setor, pedidos fechados como "não há previsão", os 3.901 pedidos fechados em massa em out/2025 e um modelo de aprendizado de máquina no lugar da soma com pesos.
 
 ## Outras análises
 

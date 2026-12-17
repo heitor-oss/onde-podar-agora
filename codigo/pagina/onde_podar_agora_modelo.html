@@ -232,7 +232,7 @@ details.apx>summary small{display:block;font-family:var(--f-body);font-weight:40
   <div class="cons">
     <div class="cbox q"><h3>A árvore cai</h3><p>Galhos ou a árvore inteira caem sobre calçadas, carros, casas e fios, e bloqueiam a rua. O risco se concentra no verão.</p><p><span class="big">57%</span><br>das árvores caídas do ano acontecem de dezembro a abril. Janeiro tem quase 4 vezes mais quedas que setembro.</p></div>
     <div class="cbox l"><h3>A árvore encosta na fiação</h3><p>Galhos nos fios podem provocar falta de luz e curto-circuito. A poda só pode ser feita com a rede desligada, o que depende da Light, e por isso esses pedidos ficam parados.</p><p><span class="big">Mais de 2 anos</span><br>é a espera média desses pedidos. E o problema se repete: 55% dos novos casos de 2025 surgiram em trechos de rua que já tinham outro esperando.</p></div>
-    <div class="cbox f"><h3>A fila cresce</h3><p>Quem pediu continua esperando, volta a ligar e o problema aumenta enquanto isso.</p><p><span class="big" id="fila">–</span><br>endereços com pedido de poda esperando hoje: <span id="fila-com">–</span> com a COMLURB (abertos há até 2 anos) e <span id="fila-light">–</span> com a Light.</p></div>
+    <div class="cbox f"><h3>A fila cresce</h3><p>Quem pediu continua esperando, volta a ligar e o problema aumenta enquanto isso.</p><p><span class="big" id="fila">–</span><br>números de rua com pedido de poda esperando hoje: <span id="fila-com">–</span> com a COMLURB (abertos há até 2 anos) e <span id="fila-light">–</span> com a Light.</p></div>
   </div>
   <div>
     <h3>Quanto maior a nota, mais o problema aconteceu depois</h3>
@@ -312,7 +312,7 @@ details.apx>summary small{display:block;font-family:var(--f-body);font-weight:40
 <section class="apx-s">
   <div>
     <h2>Como a nota é calculada</h2>
-    <p class="muted">Cada sinal vale de 0 a 1 e é multiplicado pelo seu peso. Nos sinais de contagem, cada endereço conta uma vez, mesmo que tenha vários chamados, e só entram pedidos de serviço: reclamações, críticas e elogios da Ouvidoria ficam de fora. Cada endereço a mais conta um pouco menos que o anterior: por exemplo, no sinal de poda aberta, 1 endereço já vale 32% da parte, 3 valem 63% e 8 ou mais valem tudo. Os pesos sugeridos foram escolhidos com os dados: testamos combinações com o que se sabia em julho de 2024 e ficamos com a que mais acertou o ano seguinte, conferindo depois em 8 períodos de 2024 e 2025. O resultado dá mais peso aos pedidos travados na Light. Mova os pesos para ver a lista mudar.</p>
+    <p class="muted">Cada sinal vale de 0 a 1 e é multiplicado pelo seu peso. Nos sinais de contagem, contamos os números da rua com pedido: cada número conta uma vez, mesmo que tenha vários chamados (quando o chamado não tem número, vale o ponto exato dele no mapa). Só entram pedidos de serviço: reclamações, críticas e elogios da Ouvidoria ficam de fora. Cada número a mais conta um pouco menos que o anterior: por exemplo, no sinal de poda aberta, 1 número já vale 32% da parte, 3 valem 63% e 8 ou mais valem tudo. Os pesos sugeridos foram escolhidos com os dados: testamos combinações com o que se sabia em julho de 2024 e ficamos com a que mais acertou o ano seguinte, conferindo depois em 8 períodos de 2024 e 2025. O resultado dá mais peso aos pedidos travados na Light. Mova os pesos para ver a lista mudar.</p>
   </div>
   <div class="weights" id="weights"></div>
 </section>
@@ -382,7 +382,6 @@ details.apx>summary small{display:block;font-family:var(--f-body);font-weight:40
     <li><b>Vizinhança dentro da nota do CEP:</b> pedidos travados na Light num raio de 150 m e quedas num raio de 300 m do CEP. Repetem o que o próprio CEP já mostra. (Isso é diferente da visão por área, que agrupa CEPs vizinhos depois de calculada a nota de cada um.)</li>
     <li><b>Quedas em verões anteriores no quadrado de 1 km.</b> Úteis para prontidão em dias de temporal (veja o mapa de risco), mas não para escolher onde podar.</li>
     <li><b>Cobertura de árvores do setor censitário.</b> Sozinha acerta pouco mais que um sorteio; combinada, não muda o topo.</li>
-    <li><b>Contar endereços em vez de chamados</b>, para não contar várias vezes a mesma árvore. Resultado praticamente igual.</li>
     <li><b>Pedidos fechados como “não há previsão para execução”.</b> Não antecipam novos problemas.</li>
     <li><b>Os 3.901 pedidos fechados em massa em outubro de 2025.</b> Os CEPs que só tinham esses pedidos tiveram tão poucos pedidos novos travados na Light quanto os demais, então seguem fora da conta.</li>
     <li><b>Um modelo de aprendizado de máquina no lugar da soma com pesos.</b> Ganhou pouco e de forma instável entre os testes, e tornaria a nota difícil de explicar.</li>
@@ -438,6 +437,8 @@ const fmt=n=>n.toLocaleString('pt-BR');
 const chip=a=>`<span class="chip ${ACT[a][1]}">${ACT[a][0]}</span>`;
 let W=DEF.slice(), sorted=[], sortedZ=[], sortedA=[], sortedAZ=[], shown=100, tzSel='', vis='cep';
 const pl=n=>n>1?'s':'', nCEP=n=>`${n} CEP${pl(n)}`;
+// cada número da rua conta uma vez (o CEP já é um trecho de rua; dentro dele contamos os números com pedido)
+const nr=(n,d='da')=>n>1?`${n} números ${d} rua`:`${n} número ${d} rua`, vm=n=>n>1?'m':'';
 D.forEach(r=>{r.s0=r.v.reduce((a,v,i)=>a+v*DEF[i],0)/DEF.reduce((a,b)=>a+b,0)*100;r.pq=sig(CAL.q[0]+CAL.q[1]*r.s0/100);r.pl=sig(CAL.l[0]+CAL.l[1]*r.s0/100);});
 // ---- áreas de 150 m (grupos de CEPs vizinhos, formados na etapa J18)
 const AM=new Map();D.forEach((r,i)=>{if(r.area==null)r.area=-1-i;if(!AM.has(r.area))AM.set(r.area,[]);AM.get(r.area).push(r);});
@@ -454,9 +455,9 @@ function dur(d){if(d<60)return `${d} dias`;const m=Math.round(d/30.44);if(m<12)r
 const ten=p=>{const k=Math.round(p*10);return k<1?'menos de 1 em cada 10':`${k} em cada 10`;};
 const dots=(p,cls)=>{const k=Math.round(p*10);return `<span class="dots ${cls}" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span>`;};
 function reasons(r){const it=[];const pl=n=>n>1?'s':'';
-  if(r.light)it.push([r.pts[2],`${r.light} endereço${pl(r.light)} com pedido de poda que depende da Light por envolver a fiação; o mais antigo espera há ${dur(r.lmax)}`]);
-  if(r.com)it.push([r.pts[1]+r.pts[4],`${r.com} endereço${pl(r.com)} com pedido de poda esperando a COMLURB; o mais antigo, há ${dur(r.esp)}`]);
-  if(r.risco)it.push([r.pts[0],`${r.risco} endereço${pl(r.risco)} com chamado de risco, remoção ou árvore caída no último ano`+(r.queda?` (${r.queda} com árvore caída)`:'')]);
+  if(r.light)it.push([r.pts[2],`pedido${pl(r.light)} de poda em ${nr(r.light)} que depende${vm(r.light)} da Light por envolver a fiação; o mais antigo espera há ${dur(r.lmax)}`]);
+  if(r.com)it.push([r.pts[1]+r.pts[4],`pedido${pl(r.com)} de poda esperando a COMLURB em ${nr(r.com)}; o mais antigo, há ${dur(r.esp)}`]);
+  if(r.risco)it.push([r.pts[0],`chamado${pl(r.risco)} de risco, remoção ou árvore caída em ${nr(r.risco)} no último ano`+(r.queda?` (${r.queda} com árvore caída)`:'')]);
   if(r.prob>=0.3)it.push([r.pts[3],`pelo histórico das quadras, ${Math.round(r.prob*100)}% de chance de surgir outro pedido envolvendo a fiação em 12 meses`]);
   return it.sort((a,b)=>b[0]-a[0]).map(x=>x[1]);}
 const riskHTML=r=>`<p>Em lugares com nota parecida, <b>${ten(r.pq)}</b> tiveram árvore caída e <b>${ten(r.pl)}</b> tiveram nova árvore encostando na fiação no ano seguinte.</p><div class="drow"><span>Árvore caída</span>${dots(r.pq,'q-col')}<span>Árvore na fiação</span>${dots(r.pl,'l-col')}</div>`;
@@ -464,9 +465,9 @@ const riskHTML=r=>`<p>Em lugares com nota parecida, <b>${ten(r.pq)}</b> tiveram 
 function areaReasons(a){if(a.n===1)return reasons(a.top);const it=[];
   const cnt=c=>a.m.filter(r=>r[c]>0).length;
   const em=k=>k===a.n?(a.n===2?', nos 2 CEPs':`, em todos os ${a.n} CEPs`):`, em ${k} dos ${a.n} CEPs`;
-  if(a.light)it.push([a.pts[2],`${a.light} endereço${pl(a.light)} com pedido de poda que depende da Light por envolver a fiação${em(cnt('light'))}; o mais antigo espera há ${dur(a.lmax)}`]);
-  if(a.com)it.push([a.pts[1]+a.pts[4],`${a.com} endereço${pl(a.com)} com pedido de poda esperando a COMLURB${em(cnt('com'))}; o mais antigo, há ${dur(a.esp)}`]);
-  if(a.risco)it.push([a.pts[0],`${a.risco} endereço${pl(a.risco)} com chamado de risco, remoção ou árvore caída no último ano${em(cnt('risco'))}`+(a.queda?` (${a.queda} com árvore caída)`:'')]);
+  if(a.light)it.push([a.pts[2],`pedido${pl(a.light)} de poda em ${nr(a.light,'de')} que depende${vm(a.light)} da Light por envolver a fiação${em(cnt('light'))}; o mais antigo espera há ${dur(a.lmax)}`]);
+  if(a.com)it.push([a.pts[1]+a.pts[4],`pedido${pl(a.com)} de poda esperando a COMLURB em ${nr(a.com,'de')}${em(cnt('com'))}; o mais antigo, há ${dur(a.esp)}`]);
+  if(a.risco)it.push([a.pts[0],`chamado${pl(a.risco)} de risco, remoção ou árvore caída em ${nr(a.risco,'de')} no último ano${em(cnt('risco'))}`+(a.queda?` (${a.queda} com árvore caída)`:'')]);
   if(a.prob>=0.3)it.push([a.pts[3],`pelo histórico das quadras, até ${Math.round(a.prob*100)}% de chance de surgir outro pedido envolvendo a fiação em 12 meses`]);
   return it.sort((x,y)=>y[0]-x[0]).map(x=>x[1]);}
 const ex=v=>v<0.5?'menos de 1':`cerca de ${Math.round(v)}`;
@@ -521,7 +522,7 @@ function facts(){const t=sorted.slice(0,100);const sum=f=>t.reduce((a,r)=>a+f(r)
   document.getElementById('facts').innerHTML=
    `<div class="fact"><b>${Math.round(sum(r=>r.pq))} de 100</b><span>dos lugares mais urgentes devem ter árvore caída nos próximos 12 meses, se repetirem o que aconteceu em lugares parecidos em 2024 e 2025</span></div>`+
    `<div class="fact"><b>${Math.round(sum(r=>r.pl))} de 100</b><span>devem ter nova árvore encostando na fiação no mesmo período</span></div>`+
-   `<div class="fact"><b>${fmt(com+li)}</b><span>endereços com pedido de poda esperando nesses 100 lugares: ${fmt(com)} com a COMLURB e ${fmt(li)} com a Light</span></div>`+
+   `<div class="fact"><b>${fmt(com+li)}</b><span>números de rua com pedido de poda esperando nesses 100 lugares: ${fmt(com)} com a COMLURB e ${fmt(li)} com a Light</span></div>`+
    `<div class="fact"><b>57%</b><span>das árvores caídas do ano acontecem de dezembro a abril; o melhor momento para podar é antes do verão</span></div>`;
   const tc=D.reduce((a,r)=>a+r.com,0),tl=D.reduce((a,r)=>a+r.light,0);
   document.getElementById('fila').textContent=fmt(tc+tl);document.getElementById('fila-com').textContent=fmt(tc);document.getElementById('fila-light').textContent=fmt(tl);
@@ -572,8 +573,8 @@ function why(r){
 function whyA(a){
   const mem=a.m.map(r=>`<li><b>${esc(r.rua)}</b> · CEP ${r.cepf} · ${esc(r.bairro)}: nota ${Math.round(r.score)}`+[r.com?`${r.com} na COMLURB`:'',r.light?`${r.light} na Light`:'',r.risco?`${r.risco} de risco ou queda`:''].filter(Boolean).map(t=>' · '+t).join('')+'</li>').join('');
   return `<div class="why"><b>Por que está aqui</b><ul>${areaReasons(a).map(s=>`<li>${s}</li>`).join('')}</ul><b>${a.n>1?`Os ${a.n} CEPs da área`:'O CEP da área'}</b><ul>${mem}</ul><b>Se não podar</b>${areaRisk(a)}<b>Quem precisa agir</b><p>${chip(a.act)} ${areaAct(a)}</p><span class="muted">Prioridade = soma das notas dos CEPs da área. Posição na cidade: ${a.g}ª de ${fmt(A.length)} áreas; na zona (${zn(a.zona)}): ${a.zr}ª de ${fmt(a.zn)}.</span>${gmaps(a.lat,a.lon,a.n>1?'Ver o centro da área no Google Maps':'Ver o local no Google Maps')}</div>`;}
-const TH={cep:['#','CEP','Lugar','Nota','r:Endereços esperando a COMLURB','r:Endereços esperando a Light','r:Endereços com risco ou queda (12 meses)','Chance de árvore caída','Quem precisa agir'],
-  area:['#','CEP central','Área','Prioridade','r:Endereços esperando a COMLURB','r:Endereços esperando a Light','r:Endereços com risco ou queda (12 meses)','Árvore caída esperada','Quem precisa agir']};
+const TH={cep:['#','CEP','Lugar','Nota','r:Números da rua esperando a COMLURB','r:Números da rua esperando a Light','r:Números da rua com risco ou queda (12 meses)','Chance de árvore caída','Quem precisa agir'],
+  area:['#','CEP central','Área','Prioridade','r:Números de rua esperando a COMLURB','r:Números de rua esperando a Light','r:Números de rua com risco ou queda (12 meses)','Árvore caída esperada','Quem precisa agir']};
 
 function render(){const isA=vis==='area',F=filtered(),S=F.slice(0,shown),o=isA?'ª':'º',zs=fo.value==='zona';
   document.getElementById('th').innerHTML='<tr>'+TH[vis].map(h=>h.startsWith('r:')?`<th class="r">${h.slice(2)}</th>`:`<th>${h}</th>`).join('')+'</tr>';
