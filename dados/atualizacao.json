@@ -1,14 +1,18 @@
 {
- "dados_ate": "2026-09-20",
- "gerado_em": "2026-12-16 15:45",
- "chamados_coletados": 169816,
- "chamados_analise": 169816,
- "chamados_painel": null,
+ "dados_ate": "2026-12-15",
+ "gerado_em": "2026-12-17 13:25",
+ "chamados_coletados": 294244,
+ "chamados_analise": 178635,
+ "chamados_painel": 204067,
  "contagem": "enderecos_servico",
  "local_dos_chamados": {
-  "base_original": 169816
+  "propria": 111424,
+  "endereco": 30519,
+  "interpolado": 16829,
+  "centro_da_rua": 8408,
+  "ponta_da_rua": 6767,
+  "sem_local": 4688
  },
  "dias_sem_clima": [],
- "fonte": "arquivos locais",
- "observacao": "Primeira versão com a contagem corrigida, gerada com a base local até 20/09/2026. O Painel 1746 segue como publicado até a primeira coleta do BigQuery."
+ "fonte": "datario.adm_central_atendimento_1746.chamado"
 }
