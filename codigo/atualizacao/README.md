@@ -13,14 +13,12 @@ A fonte chega com uns 2 dias de atraso, então o site mostra os chamados até 2 
 
 A coleta precisa de um projeto no Google Cloud. Ele só é usado para "pagar" as consultas. O sandbox gratuito do BigQuery basta: 1 TB de consulta por mês, sem cartão. Cada execução lê poucos GB.
 
-1. **Criar o projeto.** Em <https://console.cloud.google.com/bigquery>, crie um projeto e anote o **ID do projeto** (algo como `poda-rio-123456`).
+1. **Projeto.** O projeto usado é o `teste-508421`. Para usar outro, crie um em <https://console.cloud.google.com/bigquery> e anote o **ID do projeto**.
 2. **Criar a conta de serviço.** No mesmo projeto, abra **IAM e administrador › Contas de serviço**.
    1. Clique em **Criar conta de serviço**, dê um nome (por exemplo, `atualizacao-site`) e o papel **Usuário de jobs do BigQuery** (`BigQuery Job User`).
    2. Na conta criada, abra **Chaves › Adicionar chave › Criar nova chave › JSON**. O navegador baixa um arquivo `.json`.
    3. Guarde esse arquivo com cuidado e não o coloque no repositório: ele dá acesso ao projeto.
-3. **Guardar os segredos no GitHub.** No repositório, abra **Settings › Secrets and variables › Actions › New repository secret** e crie dois segredos:
-   - `GCP_SA_KEY`: o conteúdo inteiro do arquivo `.json`.
-   - `GCP_PROJECT`: o ID do projeto.
+3. **Guardar a chave no GitHub.** No repositório, abra **Settings › Secrets and variables › Actions › New repository secret** e crie o segredo `GCP_SA_KEY` com o conteúdo inteiro do arquivo `.json`. O ID do projeto (`teste-508421`) já está no arquivo da atualização; para usar outro projeto, crie também o segredo `GCP_PROJECT` com o ID dele.
 4. **Permitir que a atualização grave no repositório.** Em **Settings › Actions › General › Workflow permissions**, marque **Read and write permissions**.
 5. **Testar.** Abra **Actions › Atualizar o site › Run workflow**. Em uns 15 minutos o commit aparece, e o site muda logo depois.
 

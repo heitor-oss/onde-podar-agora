@@ -34,10 +34,11 @@ jobs:
       - name: Credenciais do Google Cloud
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          GCP_PROJECT: ${{ secrets.GCP_PROJECT }}
+          # ID do projeto no Google Cloud (não é segredo); o segredo GCP_PROJECT, se existir, tem prioridade
+          GCP_PROJECT: ${{ secrets.GCP_PROJECT || 'teste-508421' }}
         run: |
-          if [ -z "$GCP_SA_KEY" ] || [ -z "$GCP_PROJECT" ]; then
-            echo "::error::Faltam os segredos GCP_SA_KEY e/ou GCP_PROJECT. Veja codigo/atualizacao/README.md."
+          if [ -z "$GCP_SA_KEY" ]; then
+            echo "::error::Falta o segredo GCP_SA_KEY (chave JSON da conta de serviço). Veja codigo/atualizacao/README.md."
             exit 1
           fi
           printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp.json"
