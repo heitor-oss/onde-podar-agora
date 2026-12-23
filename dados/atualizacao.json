@@ -1,18 +1,18 @@
 {
- "dados_ate": "2026-12-20",
- "gerado_em": "2026-12-22 13:50",
- "chamados_coletados": 295769,
- "chamados_analise": 179958,
- "chamados_painel": 204756,
+ "dados_ate": "2026-12-21",
+ "gerado_em": "2026-12-23 13:41",
+ "chamados_coletados": 296404,
+ "chamados_analise": 180474,
+ "chamados_painel": 205102,
  "contagem": "enderecos_servico",
  "local_dos_chamados": {
   "base_original": 169808,
-  "propria": 6130,
-  "interpolado": 1609,
-  "ponta_da_rua": 776,
-  "endereco": 747,
-  "centro_da_rua": 596,
-  "sem_local": 292
+  "propria": 6436,
+  "interpolado": 1690,
+  "ponta_da_rua": 814,
+  "endereco": 782,
+  "centro_da_rua": 633,
+  "sem_local": 311
  },
  "dias_sem_clima": [],
  "fonte": "datario.adm_central_atendimento_1746.chamado"
