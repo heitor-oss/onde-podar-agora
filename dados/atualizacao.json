@@ -1,14 +1,14 @@
 {
- "dados_ate": "2026-12-28",
- "gerado_em": "2026-12-30 18:23",
- "chamados_coletados": 297480,
- "chamados_analise": 181243,
- "chamados_painel": 205798,
+ "dados_ate": "2026-12-29",
+ "gerado_em": "2026-12-31 14:16",
+ "chamados_coletados": 297671,
+ "chamados_analise": 181366,
+ "chamados_painel": 205938,
  "contagem": "enderecos_servico",
  "local_dos_chamados": {
   "base_original": 169808,
-  "propria": 11361,
-  "sem_local": 56,
+  "propria": 11483,
+  "sem_local": 57,
   "centro_da_rua": 11,
   "ponta_da_rua": 4,
   "interpolado": 3
